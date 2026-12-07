@@ -34,6 +34,7 @@ export function whyNot(g: Game, pi: number, inst: string, opts: { asFree?: boole
   const d = cardDef(inst); const id = idOf(inst); const a = g.activation; const am = mineAct(g, pi);
   if (g.phase !== 'action') return 'Gear cards are played in the Action Phase.';
   if (id === 'cut-off') return 'Played automatically when someone plays a Gear card.';
+  if (id === 'lucky-shoe') return 'Offered in the attack panel right after your dice are rolled (this activation).';
   if (id === 'the-bouncer') return g.firstActDone ? 'Only before any model activates this turn.' : null;
   if (id === 'daily-special') return g.current === pi && !a ? null : 'Play it when it is your turn to activate (no activation in progress).';
   if (d.type === 'Reaction' && !BAR_TAB_REACTION(g, pi, inst)) return 'Reaction — offered automatically when its trigger happens.';
