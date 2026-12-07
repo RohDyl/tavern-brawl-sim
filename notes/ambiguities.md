@@ -52,3 +52,24 @@ Full table: `notes/card-copy-diff.md`. The sim always shows the RULES text (Full
 22. **Bar Tab: PDF says the target loses 2 blood, rules say 3.** Sim uses 3. Other effect differences: Dart (PDF: defender rolls 1 defence die; rules: ignores cover + no bonus defence dice, incl. Thick-Skinned), Ashtray (PDF: enemies only; rules: every other model), He Started It! (PDF reads as the target rolling; rules: a friendly model within 6"), Bar Stool (PDF Brute or Bruiser; rules Brute only unless your BB is a Bruiser), Greasy Floor (PDF mentions "Rush", which is not in the rules), Right Shoe PDF text is a copy of Left Shoe's.
 23. **Print counts on the PDF (3 per Common, 2 per Uncommon/Rare) differ from deck counts** (Cue Ball, Bar Tray, Get Him Lads, shoes, Whoops ×2; Last Orders ×1). Sim uses the rules counts (72-card deck).
 24. **BBRefCard vs FullRules**: Mother Malone's signature differs only by parentheses around "(Free Fist Fights — no Gang Up.)". No rules difference.
+
+## v0.4 rules engine (deploy 2): literal readings the sim picked
+
+25. **Path checks.** "Models move around Clutter taller than 1″ and may climb over lower Clutter freely"; Bloodied GOOMW may "ignore enemy models"; Flying Drunk "ignores terrain, not models". *Sim: each drag is a straight segment; it stops at base contact with any other model or tall Clutter (low Clutter is ignored). To go around, make several shorter drags (they still add up against Speed). Flying Drunk ignores Clutter only; Bloodied GOOMW passes enemies only.* Bessie (Knows Every Corner) ignores Clutter for movement.
+26. **Line of sight.** "Straight line, blocked by models and terrain taller than the model." *Sim: a centre-to-centre line, blocked by any other base or tall Clutter it crosses.* (Edge-to-edge or "any part of the base" readings would be more generous.) Range is base edge to base edge.
+27. **Ranged attacks use only the printed dice.** *Sim: no attack bonuses (Knuckle Down, Come On Then!, Gang Up, SYG, Mother's Wrath…) apply to ranged; Last Warning (−1 die) does apply, minimum 1.*
+28. **Free Fist Fights** ("Atk dice plus passives only; no Gang Up, SYG, buff cards or CoT"). *Sim: passives (The More It Hurts, Low Tactics, Malone's Skill 13) and turn-long non-card effects (Mother's Wrath, Last Orders) apply; buff-card bonuses and "next FF" effects don't.*
+29. **Two saves at once** (Last Stand + Won't Stay Down): BBRef says the owner picks. *Sim: uses Last Stand first, keeping Won't Stay Down.* Use 🛠 Fix to swap if you'd rather.
+30. **Barry Thick Skull reroll** — which die? *Sim: rerolls the attacker's best die.*
+31. **Cheap Shot Grifter bonus** ("on a Crit, the target loses 1 extra") — *sim: +1 if any Crit lands.*
+32. **Pickled Egg Jar Barfly bonus** ("if in cover") — *sim: the thrower is in cover relative to the target.*
+33. **Ashtray splash** — "every other model within 2″ of the target (friend or foe)" — *sim: includes the thrower if within 2″.*
+34. **Cue Ball "until your next turn"** — *sim: lasts until the End Phase of this turn.*
+35. **Low Tactics (McGee)** — *sim: Fist Fights only.*
+36. **You're In My Seat / Sucker Punch** fire "before it finishes moving". *Sim: checked when a move ends within 1″ having started further away; on a Barry hit the mover's remaining movement is spent.* Applies to activation moves and to card/ability moves.
+37. **Fall In** ("activates for free") — an activation is already running. *Sim: grants a free activation for that model, taken on your next go without a token.*
+38. **Actives need Move & Act.** "ONE Action (Fist Fight / Order card / BB Active)" is listed under Move & Act; *sim: Stand Your Ground allows only its Fist Fight.* Signatures with Order timing (Flanking Manoeuvre) use the Action.
+39. **Bar Tab** counts as a ranged card (Retaliation if engaged) but has no roll: *sim: Duck!/Pocket Sand etc. aren't offered against it.*
+40. **Shoes / Flying Drunk mover.** Shoes move the activating model; Flying Drunk moves any of your models (not Big Sal — Dead Weight). Left Shoe's Barfly draw applies only when Left Shoe is the card played.
+41. **Greasy Floor Barfly bonus** ("if in cover, move 2″ free") — *sim: one of the Greasy Floor player's models in cover from the activating enemy may move 2″.*
+42. **Get Out of My Way prompt.** Because GOOMW is legal in any activation, the defender is asked before every attack ("No reaction" to skip).

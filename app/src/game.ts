@@ -9,10 +9,15 @@ export interface Model {
   id: string; owner: number; kind: Kind; name: string; short: string; r: number; x: number; y: number;
   blood: number; maxBlood: number; ko: boolean; placed: boolean; flipped: boolean;
   orderActs: number; cmdActs: number; scavenged: boolean; sygDef: boolean;
+  fx: Fx[]; daKey: number; daUsed: number; lastStandUsed: boolean;
 }
-export interface Player { name: string; color: string; bbId: string; comboId: string; score: number; orderTokens: number; commandTokens: number; hand: string[]; passed: boolean; out: boolean; }
+/** A timed effect on a model. until: when it lapses. */
+export type FxKind = 'atk' | 'def' | 'critRange' | 'critOne' | 'cheapExtra' | 'lessDice' | 'noGOOMW' | 'noDA' | 'noAttack' | 'lastStand' | 'pushOnHit' | 'autoHit';
+export interface Fx { kind: FxKind; n: number; until: 'nextFF' | 'nextAttack' | 'nextRoll' | 'activation' | 'turn'; src: string; ffOnly?: boolean; fromCard?: boolean; }
+export interface Player { name: string; color: string; bbId: string; comboId: string; score: number; orderTokens: number; commandTokens: number; hand: string[]; passed: boolean; out: boolean;
+  /** activations that ignore the per-model limit (Daily Special, Fall In); model = only that model may use it */ freeActs: { model: string | null; src: string }[]; used: Record<string, number>; palmed: string | null; cmdPerModel: number; }
 export type Option = 'move' | 'syg' | 'legit' | 'shove';
-export interface Activation { modelId: string; option: Option; via: 'order' | 'command'; start: Pt; leg: number; used: number; actionUsed: boolean; buffUsed: boolean; }
+export interface Activation { modelId: string; option: Option; via: 'order' | 'command' | 'free'; start: Pt; leg: number; used: number; actionUsed: boolean; buffUsed: boolean; serial: number; ffLeft: number; bonusMove: number; }
 export type Phase = 'squads' | 'table' | 'initiative' | 'deploy' | 'order' | 'bid' | 'action' | 'end' | 'over';
 export interface LogEntry { t: number; turn: number; who: number | null; text: string; }
 export interface Game {
@@ -20,7 +25,7 @@ export interface Game {
   players: Player[]; models: Model[]; clutter: Clutter[]; prizes: Prize[]; decor: Decor; zones: Rect[];
   deck: string[]; discard: string[];
   phase: Phase; turn: number; initiative: number; prevInitiative: number; current: number; placer: number;
-  activation: Activation | null; passStreak: number; initRolls: number[][]; endReport: string[]; winner: string | null; log: LogEntry[];
+  activation: Activation | null; actSerial: number; firstActDone: boolean; passStreak: number; initRolls: number[][]; endReport: string[]; winner: string | null; log: LogEntry[];
 }
 export const PLAYER_COLORS = ['#FF4F8B', '#00C8B4', '#9B50E0', '#8BC34A'];
 export const PLAYER_NAMES = ['Pink Lot', 'Teal Lot', 'Purple Lot', 'Lime Lot'];
@@ -37,6 +42,7 @@ export function stats(m: Model) {
 export const bloodiedAt = (m: Model) => m.kind === 'bb' ? Math.floor(m.maxBlood / 2) : CREW[m.kind].bloodiedAt;
 export const isBloodied = (m: Model) => m.kind === 'bb' ? m.flipped : m.blood <= bloodiedAt(m);
 export const koPoints = (m: Model) => (m.kind === 'bb' ? 3 : CREW[m.kind].koPts);
+export const bbAlive = (g: Game, pi: number) => g.models.some(m => m.owner === pi && m.kind === 'bb' && !m.ko);
 export const HAND_LIMIT = 7;
 export const handExcess = (g: Game, pi: number) => Math.max(0, g.players[pi].hand.length - HAND_LIMIT);
 /** Players who still have to discard down to the hand limit (End Phase step 3 — blocks the next turn). */
@@ -47,10 +53,10 @@ export function newGame(playerCount = 2, seed = newSeed()): Game {
   const g: Game = {
     playerCount, seed, W: TABLE_W, H: TABLE_H, players: [], models: [], clutter: [], prizes: prizes(), zones: zones(playerCount),
     decor: shuffleTable(seed, playerCount).decor, deck: [], discard: [], phase: 'squads', turn: 0, initiative: 0, prevInitiative: -1,
-    current: 0, placer: 0, activation: null, passStreak: 0, initRolls: [], endReport: [], winner: null, log: [],
+    current: 0, placer: 0, activation: null, actSerial: 0, firstActDone: false, passStreak: 0, initRolls: [], endReport: [], winner: null, log: [],
   };
   const defaults = ['sal', 'malone', 'bessie', 'vince'], combos = ['1b2s', '4s', '2b', '1b2s'];
-  for (let i = 0; i < playerCount; i++) g.players.push({ name: PLAYER_NAMES[i], color: PLAYER_COLORS[i], bbId: defaults[i], comboId: combos[i], score: 0, orderTokens: 0, commandTokens: 0, hand: [], passed: false, out: false });
+  for (let i = 0; i < playerCount; i++) g.players.push({ name: PLAYER_NAMES[i], color: PLAYER_COLORS[i], bbId: defaults[i], comboId: combos[i], score: 0, orderTokens: 0, commandTokens: 0, hand: [], passed: false, out: false, freeActs: [], used: {}, palmed: null, cmdPerModel: 1 });
   log(g, `New brawl: ${playerCount} players. Pick your Big Bozzas and crews.`);
   return g;
 }
@@ -63,7 +69,7 @@ export function confirmSquads(g0: Game): Game {
     const list: { kind: Kind; name: string; short: string; blood: number }[] = [{ kind: 'bb', name: bb.name, short: bb.id, blood: bb.blood }];
     let s = 0, b = 0;
     crew.forEach(k => list.push({ kind: k, name: k === 'brute' ? `Brute ${++b}` : `Scrapper ${++s}`, short: k === 'brute' ? `B${b}` : `S${s}`, blood: CREW[k].blood }));
-    list.forEach((m, i) => g.models.push({ id: `p${pi}-${i}`, owner: pi, kind: m.kind, name: m.name, short: m.short, r: BASE_R[m.kind], x: 0, y: 0, blood: m.blood, maxBlood: m.blood, ko: false, placed: false, flipped: false, orderActs: 0, cmdActs: 0, scavenged: false, sygDef: false }));
+    list.forEach((m, i) => g.models.push({ id: `p${pi}-${i}`, owner: pi, kind: m.kind, name: m.name, short: m.short, r: BASE_R[m.kind], x: 0, y: 0, blood: m.blood, maxBlood: m.blood, ko: false, placed: false, flipped: false, orderActs: 0, cmdActs: 0, scavenged: false, sygDef: false, fx: [], daKey: -1, daUsed: 0, lastStandUsed: false }));
     log(g, `${p.name}: ${bb.name} + ${CREW_COMBOS.find(c => c.id === p.comboId)!.label}.`, pi);
   });
   g.phase = 'table';
@@ -75,7 +81,7 @@ export function applyLayout(g0: Game, seed: string): Game {
   log(g, `Shuffled the table — seed ${seed}: ${t.clutter.length} pieces of Clutter, 3 Prize Tokens on the centre line.`);
   return g;
 }
-function drawCards(g: Game, pi: number, n: number): number {
+export function drawCards(g: Game, pi: number, n: number): number {
   let drawn = 0;
   for (let i = 0; i < n; i++) {
     if (!g.deck.length) { if (!g.discard.length) break; g.deck = shuffle(g.discard); g.discard = []; log(g, 'Gear deck ran out — discard pile shuffled into a new deck.'); }
@@ -123,7 +129,8 @@ export const allPlaced = (g: Game) => g.models.every(m => m.placed);
 export function orderPhase(g0: Game): Game {
   if (mustDiscard(g0).length) return g0; // rules: End Phase step 3 — discard down to 7 before the next turn starts
   const g = clone(g0);
-  g.turn += 1; g.phase = 'order'; g.activation = null; g.passStreak = 0; g.endReport = [];
+  g.turn += 1; g.phase = 'order'; g.activation = null; g.passStreak = 0; g.endReport = []; g.firstActDone = false;
+  g.players.forEach(p => { p.freeActs = []; p.cmdPerModel = 1; });
   log(g, `══ TURN ${g.turn} — Order Phase ══`);
   g.models.forEach(m => { m.orderActs = 0; m.cmdActs = 0; m.scavenged = false; });
   g.players.forEach((p, pi) => {
@@ -164,21 +171,25 @@ function startAction(g: Game) {
   log(g, `Action Phase — ${g.players[g.current].name} activates first.`);
 }
 function skipOut(g: Game) { for (let k = 0; k < g.playerCount && g.players[g.current].out; k++) g.current = (g.current + 1) % g.playerCount; }
-export function canActivate(g: Game, m: Model, via: 'order' | 'command') {
+export function canActivate(g: Game, m: Model, via: 'order' | 'command' | 'free') {
   if (m.ko || m.owner !== g.current || g.phase !== 'action' || g.activation) return false;
   const p = g.players[m.owner];
   if (via === 'order') return p.orderTokens > 0 && m.orderActs < actLimit(m);
-  return p.commandTokens > 0 && m.cmdActs < 1;
+  if (via === 'free') return p.freeActs.some(f => f.model === null || f.model === m.id);
+  return p.commandTokens > 0 && m.cmdActs < p.cmdPerModel;
 }
-export function activate(g0: Game, id: string, option: Option, via: 'order' | 'command'): Game {
+export function activate(g0: Game, id: string, option: Option, via: 'order' | 'command' | 'free'): Game {
   const g = clone(g0); const m = g.models.find(x => x.id === id)!; const p = g.players[m.owner];
-  if (via === 'order') { p.orderTokens--; m.orderActs++; } else { p.commandTokens--; m.cmdActs++; }
+  let viaName = via === 'order' ? 'Order Token' : 'Command Token';
+  if (via === 'order') { p.orderTokens--; m.orderActs++; } else if (via === 'command') { p.commandTokens--; m.cmdActs++; }
+  else { const k = p.freeActs.findIndex(f => f.model === m.id); const i = k >= 0 ? k : p.freeActs.findIndex(f => f.model === null); viaName = p.freeActs[i].src; p.freeActs.splice(i, 1); }
   if (m.sygDef) { m.sygDef = false; }
   if (option === 'syg' && m.kind === 'brute') m.sygDef = true;
-  g.activation = { modelId: id, option, via, start: { x: m.x, y: m.y }, leg: 0, used: 0, actionUsed: option === 'legit' || option === 'shove', buffUsed: false };
+  g.actSerial++; g.firstActDone = true;
+  g.activation = { modelId: id, option, via, start: { x: m.x, y: m.y }, leg: 0, used: 0, actionUsed: option === 'legit' || option === 'shove', buffUsed: false, serial: g.actSerial, ffLeft: 0, bonusMove: 0 };
   g.passStreak = 0;
   const optName = { move: 'Move & Act', syg: 'Stand Your Ground', legit: 'Leg It', shove: 'Shove Through' }[option];
-  log(g, `${p.name} activates ${m.name} (${via === 'order' ? 'Order Token' : 'Command Token'}) — ${optName}.`, m.owner);
+  log(g, `${p.name} activates ${m.name} (${viaName}) — ${optName}.`, m.owner);
   return g;
 }
 // ---- movement allowance (FullRules §06): Move & Act = up to Speed; Leg It = Speed twice; Shove Through = Speed in one straight line; Stand Your Ground = none.
@@ -206,6 +217,7 @@ export function endActivation(g0: Game): Game {
   const g = clone(g0); const a = g.activation; if (!a) return g;
   const m = g.models.find(x => x.id === a.modelId)!;
   log(g, `${m.name} finishes.`, m.owner);
+  g.models.forEach(x => { x.fx = x.fx.filter(f => f.until !== 'activation' && f.until !== 'nextFF'); });
   g.activation = null; advance(g); return g;
 }
 function advance(g: Game) {
@@ -243,9 +255,17 @@ export function gangUp(g: Game, att: Model, def: Model): number {
   return Math.min(2, n);
 }
 /** Apply blood loss / gain; handles Bloodied flip, KO, scoring, wipe-out. creditTo = player scoring a KO. */
-export function changeBlood(g: Game, id: string, delta: number, creditTo: number | null, why: string) {
+export type BloodCause = 'attack' | 'card' | 'ability' | 'da' | 'manual';
+export function changeBlood(g: Game, id: string, delta: number, creditTo: number | null, why: string, cause: BloodCause = 'attack') {
   const m = g.models.find(x => x.id === id)!; if (m.ko) return;
   const before = m.blood; m.blood = Math.max(0, Math.min(m.maxBlood, m.blood + delta));
+  if (m.blood === 0 && delta < 0 && cause !== 'manual' && cause !== 'da') {
+    // saves (owner would pick; sim uses Last Stand first, then Won't Stay Down — the other is not used up)
+    const ls = m.fx.findIndex(f => f.kind === 'lastStand');
+    const p = g.players[m.owner];
+    if (ls >= 0 && (cause === 'attack' || cause === 'card' || cause === 'ability')) { m.fx.splice(ls, 1); m.lastStandUsed = true; m.blood = 1; log(g, `🛡 Last Stand! ${m.name} would be KO'd but keeps 1 blood.`, m.owner); }
+    else if (m.kind === 'bb' && m.short === 'maggie' && !p.used['game:wsd'] && bbAlive(g, m.owner)) { p.used['game:wsd'] = 1; m.blood = 1; log(g, `✦ Won't Stay Down! ${m.name} keeps her last blood (once per game).`, m.owner); }
+  }
   if (m.blood === before) return;
   log(g, `${m.name} ${delta < 0 ? 'loses' : 'regains'} ${Math.abs(m.blood - before)} blood (${why}) → ${m.blood}/${m.maxBlood}.`, m.owner);
   if (m.kind === 'bb' && !m.flipped && m.blood > 0 && m.blood <= bloodiedAt(m)) { m.flipped = true; log(g, `🩸 ${m.name} is BLOODIED — card flipped for good.`, m.owner); }
@@ -270,6 +290,8 @@ function checkWipe(g: Game) {
 export function endPhase(g0: Game): Game {
   const g = clone(g0); g.phase = 'end'; g.activation = null; g.endReport = [];
   log(g, `End Phase — Turn ${g.turn}.`);
+  g.models.forEach(m => { m.fx = m.fx.filter(f => f.kind === 'lastStand'); });
+  g.players.forEach((p, pi) => { if (p.palmed) { g.discard.push(p.palmed); log(g, `${p.name}'s palmed ${cardDef(p.palmed).name} is discarded unused.`, pi); p.palmed = null; } p.freeActs = []; });
   for (const pz of g.prizes) {
     if (pz.claimedBy !== null) continue;
     const near = g.models.filter(m => !m.ko && engagedWith(g, m).length === 0 && Math.hypot(m.x - pz.x, m.y - pz.y) - m.r - pz.r <= 1 + 1e-6);

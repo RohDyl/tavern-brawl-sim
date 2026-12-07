@@ -6,6 +6,8 @@ import { Token } from './Token';
 import { BarObject, SvgDefs } from './BarObjects';
 import type { Pt } from '../table';
 import { SEAT_NAMES } from '../table';
+import { sweep, obstacles, type PathOpts } from '../rules/engine';
+import type { Overlay } from '../rules/ctx';
 
 export type HoverInfo = { kind: 'model' | 'clutter' | 'prize' | 'zone' | 'decor'; id: string; x: number; y: number } | null;
 interface Props {
@@ -14,6 +16,8 @@ interface Props {
   clampZone: (m: Model) => { x: number; y: number; w: number; h: number } | null;
   onDrop: (id: string, p: Pt, dist: number) => void; onHover: (h: HoverInfo) => void; ruler: boolean; freeMove: boolean;
   targets: string[]; onTarget?: (id: string) => void;
+  /** path check for this drag (null = no path check, e.g. deployment or a placement) */
+  pathFor?: (m: Model) => PathOpts | null; overlay?: Overlay | null;
 }
 const M = 2.9; // margin around table for tape measures (inches)
 
@@ -90,6 +94,9 @@ export default function Board(p: Props) {
     if (z) { x = Math.max(z.x + m.r, Math.min(z.x + z.w - m.r, x)); y = Math.max(z.y + m.r, Math.min(z.y + z.h - m.r, y)); }
     const lim = p.limitFor(m);
     if (lim && !p.freeMove) { const dx = x - lim.center.x, dy = y - lim.center.y, d = Math.hypot(dx, dy); if (d > lim.radius) { x = lim.center.x + (dx / d) * lim.radius; y = lim.center.y + (dy / d) * lim.radius; } }
+    // the straight path can't pass through other bases or tall Clutter (stops at contact)
+    const po = p.freeMove ? null : p.pathFor?.(m) ?? null;
+    if (po) { const q = sweep(g, m, { x: m.x, y: m.y }, { x, y }, obstacles(g, m, po)); x = q.x; y = q.y; }
     // bases can't overlap: slide out to base contact
     for (let it = 0; it < 3; it++) for (const o of g.models) {
       if (o.ko || o.id === m.id || (g.phase === 'deploy' && !o.placed && o.owner !== m.owner)) continue;
@@ -199,6 +206,10 @@ export default function Board(p: Props) {
         <circle r={z.r * 0.78} fill="none" stroke="#7b5a12" strokeWidth={0.025} />
         <text y={0.13} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.38} fill="#5a3b06">★</text>
       </g>)}
+      {p.overlay && <g pointerEvents="none" className="overlay">
+        {p.overlay.ring && <circle cx={p.overlay.ring.x} cy={p.overlay.ring.y} r={p.overlay.ring.r} fill="rgba(0,200,180,.08)" stroke="#00C8B4" strokeWidth={0.08} strokeDasharray="0.3 0.15" />}
+        {p.overlay.lines?.map((l, i) => <line key={i} x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} stroke={l.ok ? '#8BC34A' : '#FF4F8B'} strokeWidth={0.07} strokeDasharray={l.ok ? undefined : '0.2 0.12'} opacity={0.9} />)}
+      </g>}
       {/* range ring + engagement halo for selected */}
       {sel && lim && <g pointerEvents="none">
         <circle cx={lim.center.x} cy={lim.center.y} r={lim.radius + sel.r} fill="rgba(255,214,107,.10)" stroke="#ffd36b" strokeWidth={0.07} />

@@ -139,7 +139,7 @@ export function Tooltip({ g, h }: { g: Game; h: HoverInfo }) {
   return <div className="tooltip" style={{ left, top }}><h5>{title}</h5>{body}</div>;
 }
 
-export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw, selectMode, onPick, active = true }: { active?: boolean; g: Game; pi: number; reveal: boolean; setReveal: (b: boolean) => void; onPlay: (c: string) => void; onDiscard: (c: string) => void; onDraw?: () => void; selectMode?: string; onPick?: (c: string) => void }) {
+export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw, selectMode, onPick, playWhy, active = true }: { active?: boolean; g: Game; pi: number; reveal: boolean; setReveal: (b: boolean) => void; onPlay: (c: string) => void; onDiscard?: (c: string) => void; playWhy?: (c: string) => string | null; onDraw?: () => void; selectMode?: string; onPick?: (c: string) => void }) {
   const p = g.players[pi]; if (!p) return null;
   const fan = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(900);
@@ -234,7 +234,7 @@ export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw,
           <GearCard d={d} />
           <div className="zoom-btns">{onPick
             ? <button onClick={() => onPick(shown)}>{selectMode?.startsWith('Bid') ? 'Bid this' : 'Keep this'}</button>
-            : <><button onClick={() => onPlay(shown)}>Play</button><button className="alt" onClick={() => onDiscard(shown)}>Discard</button></>}</div>
+            : <>{(() => { const w = playWhy?.(shown) ?? null; return <><button disabled={!!w} title={w ?? 'Play this card — the sim applies its effect'} onClick={() => onPlay(shown)}>Play</button>{w && <small className="why">{w}</small>}</>; })()}{onDiscard && <button className="alt" onClick={() => onDiscard(shown)}>🛠 Discard</button>}</>}</div>
         </div>;
       })()}
     </div>

@@ -43,3 +43,13 @@ node scripts/shots.mjs # screenshots → ../shots/ + layout & combat self-tests 
 - **Automatic bookkeeping**: Order/Command Tokens are spent on activation, Fist Fight damage goes straight to Blood (Bloodied flip, KO removal and points follow), Prizes are claimed and scored in the End Phase.
 - **Restart** button (header): Rematch (same table seed + crews, fresh deal, back to deployment) or New game.
 - Checks: `node app/scripts/shots17.mjs` (tracker / movement clamp / forced discard / restart / art on every dealt card).
+
+## v0.4 — the sim does the rules (deploy 2)
+
+- **Ranged attacks**: playing a ranged Gear card asks for a target and shows the range ring and line-of-sight lines (green = legal, pink = blocked / out of range / engaged). Retaliation when thrown while engaged is automatic.
+- **All 33 Gear cards resolve themselves**: targeting prompts, heals (capped), draws, pushes, timed dice bonuses (shown on the model, consumed when used), moves with path checks. Cards that can't be played right now say why. Reactions (Pocket Sand, Trash Can Lid, Duck!, He Started It!, Right Back Atcha, Greasy Floor, Cut Off…) are offered to the right player at the right moment.
+- **Attack panel** lists every modifier, rolls the dice, offers reactions/Desperate Acts at their windows, then applies damage, saves, KOs and scoring.
+- **Big Bozza Actives, Desperate Acts and Signatures** are buttons in the activation panel (with the reason when they're unavailable); the DA limit (1 per activation, 2 if Bloodied, reactions included; never below 1 blood) and Signature once-per-turn are enforced.
+- **Path checks**: drags stop at other bases and tall Clutter.
+- Every automatic change is one undo step; undo is locked only while a decision is pending. 🛠 Fix shows the manual adjusters (blood, tokens, score, discard, draw, manual free Fist Fight).
+- Self-tests: `node scripts/shots18.mjs [url]` (33 checks) on top of shots17/shots16/shots.

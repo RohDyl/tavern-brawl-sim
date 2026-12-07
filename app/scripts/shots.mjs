@@ -50,11 +50,12 @@ const fight = page.locator('button.fight').first();
 if (await fight.count()) {
   await fight.click(); await page.waitForTimeout(200);
   await page.screenshot({ path: out + '06-fistfight-config.png' });
-  await page.locator('button.big', { hasText: 'Roll' }).click(); await page.waitForTimeout(200);
-  const def = page.locator('button.big', { hasText: 'defence' });
-  if (await def.count()) { await def.click(); await page.waitForTimeout(200); }
-  await page.screenshot({ path: out + '07-fistfight-result.png' });
-  await page.locator('button.big', { hasText: 'Done' }).click(); await page.waitForTimeout(200);
+  for (let k = 0; k < 40 && await page.evaluate(() => window.__tb.busy); k++) {
+    if (await page.locator('.pbar button.po.ghost').count()) await page.locator('.pbar button.po.ghost').first().click();
+    else if (await page.locator('.step.attack button.po', { hasText: 'Next' }).count()) { await page.screenshot({ path: out + '07-fistfight-result.png' }); await page.locator('.step.attack button.po', { hasText: 'Next' }).click(); }
+    else if (await page.locator('.step.attack button.po.main').count()) await page.locator('.step.attack button.po.main').first().click();
+    await page.waitForTimeout(150);
+  }
 } else errors.push('no engaged target after move');
 await page.locator('.lastmv').click(); await page.waitForTimeout(200);
 await page.screenshot({ path: out + '08-log.png' });

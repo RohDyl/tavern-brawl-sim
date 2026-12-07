@@ -5,5 +5,5 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   base: '/tavern-brawl-sim/',
-  define: { __BUILD__: JSON.stringify('v0.3 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') },
+  define: { __BUILD__: JSON.stringify('v0.4 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') },
 })

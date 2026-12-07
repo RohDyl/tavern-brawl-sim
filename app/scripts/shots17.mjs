@@ -1,6 +1,7 @@
 // v0.3 checks: tracker, strict movement, forced discard, art on every dealt card, restart, auto Fist Fight damage.
 // node scripts/shots17.mjs [url]
 import { chromium } from 'playwright';
+import { drive } from './drive.mjs';
 const url = process.argv[2] || 'http://127.0.0.1:4317/tavern-brawl-sim/';
 const out = new URL('../../shots/', import.meta.url).pathname;
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
@@ -94,8 +95,7 @@ await page.evaluate(() => { const g = window.__tb.g; const a = g.activation; con
 if (!(await page.locator('.dock.right').count())) await page.locator('.stage-bar .chip-btn', { hasText: /Turn|Action|panel/i }).last().click();
 await page.waitForTimeout(250);
 await page.locator('button.fight').first().click(); await page.waitForTimeout(200);
-await page.locator('button.big', { hasText: 'Roll' }).first().click(); await page.waitForTimeout(150);
-const defBtn = page.locator('button.big', { hasText: 'defence' }); if (await defBtn.count()) { await defBtn.click(); await page.waitForTimeout(250); }
+await drive(page);
 const after = await st(page); const ffTarget = await page.evaluate(() => window.__ffTarget);
 const dmod = after.models.find(m => m.id === ffTarget);
 const logged = await page.evaluate(() => window.__tb.g.log.slice(-4).map(l => l.text).join(' | '));
