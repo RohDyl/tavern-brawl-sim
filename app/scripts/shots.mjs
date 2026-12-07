@@ -54,7 +54,7 @@ if (await fight.count()) {
   const def = page.locator('button.big', { hasText: 'defence' });
   if (await def.count()) { await def.click(); await page.waitForTimeout(200); }
   await page.screenshot({ path: out + '07-fistfight-result.png' });
-  await page.locator('button.big', { hasText: 'Apply' }).click(); await page.waitForTimeout(200);
+  await page.locator('button.big', { hasText: 'Done' }).click(); await page.waitForTimeout(200);
 } else errors.push('no engaged target after move');
 await page.locator('.lastmv').click(); await page.waitForTimeout(200);
 await page.screenshot({ path: out + '08-log.png' });

@@ -10,7 +10,7 @@ import { SEAT_NAMES } from '../table';
 export type HoverInfo = { kind: 'model' | 'clutter' | 'prize' | 'zone' | 'decor'; id: string; x: number; y: number } | null;
 interface Props {
   g: Game; selected: string | null; onSelect: (id: string | null) => void;
-  canDrag: (m: Model) => boolean; limitFor: (m: Model) => { center: Pt; radius: number; label: string; legs?: number } | null;
+  canDrag: (m: Model) => boolean; limitFor: (m: Model) => { center: Pt; radius: number; label: string; used: number; total: number } | null;
   clampZone: (m: Model) => { x: number; y: number; w: number; h: number } | null;
   onDrop: (id: string, p: Pt, dist: number) => void; onHover: (h: HoverInfo) => void; ruler: boolean; freeMove: boolean;
   targets: string[]; onTarget?: (id: string) => void;
@@ -202,7 +202,7 @@ export default function Board(p: Props) {
       {/* range ring + engagement halo for selected */}
       {sel && lim && <g pointerEvents="none">
         <circle cx={lim.center.x} cy={lim.center.y} r={lim.radius + sel.r} fill="rgba(255,214,107,.10)" stroke="#ffd36b" strokeWidth={0.07} />
-        {lim.legs === 2 && <circle cx={lim.center.x} cy={lim.center.y} r={lim.radius * 2 + sel.r} fill="none" stroke="#ffd36b" strokeWidth={0.04} strokeDasharray="0.3 0.2" opacity={0.6} />}
+        
         <text x={lim.center.x} y={lim.center.y + lim.radius + sel.r + 0.75 * lblS} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.55 * lblS} fill="#ffd36b" stroke="#2a1405" strokeWidth={0.12} paintOrder="stroke">{lim.label}</text>
         <circle cx={lim.center.x} cy={lim.center.y} r={sel.r} fill="none" stroke="#f4ead2" strokeWidth={0.05} strokeDasharray="0.12 0.12" />
       </g>}
@@ -217,8 +217,8 @@ export default function Board(p: Props) {
         return <g pointerEvents="none">
           <line x1={from.x} y1={from.y} x2={drag.x} y2={drag.y} stroke="#fff6dc" strokeWidth={0.07} strokeDasharray="0.25 0.15" />
           <g transform={`translate(${drag.x} ${drag.y - m.r - 0.75 * lblS}) scale(${lblS})`}>
-            <rect x={-1.9} y={-0.5} width={3.8} height={0.85} rx={0.18} fill="#1d2a22" stroke="#f4ead2" strokeWidth={0.04} />
-            <text textAnchor="middle" y={0.13} fontFamily="Bangers, cursive" fontSize={0.48} fill="#ffd36b">{d.toFixed(1)}″{lim2 ? ` / ${(lim2.radius).toFixed(0)}″` : ''}{eng.length ? ' · ENGAGED' : ''}</text>
+            <rect x={-3.1} y={-0.5} width={6.2} height={0.85} rx={0.18} fill="#1d2a22" stroke="#f4ead2" strokeWidth={0.04} />
+            <text textAnchor="middle" y={0.13} fontFamily="Bangers, cursive" fontSize={0.48} fill="#ffd36b">{lim2 && !p.freeMove ? `${(lim2.used + d).toFixed(1)}″ of ${lim2.total}″ used` : `${d.toFixed(1)}″`}{eng.length ? ' · ENGAGED' : ''}</text>
           </g>
         </g>; })()}
       {/* tape measure */}

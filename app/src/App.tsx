@@ -1,6 +1,8 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import * as G from './game';
 import type { Game, Model, Option } from './game';
+import Tracker from './components/Tracker';
+import { DiscardModal, RestartModal } from './components/Modals';
 import Board, { type HoverInfo } from './components/Board';
 import FistFight, { type FFOutcome } from './components/FistFight';
 import { BBCard, ModelCard, PlayerMats, Tooltip, HandPanel, OneMinute, Legend } from './components/Panels';
@@ -10,12 +12,6 @@ import { newSeed } from './rng';
 import * as T from './table';
 import * as C from './combat';
 
-const PHASES: { key: string; label: string; match: G.Phase[] }[] = [
-  { key: 'setup', label: 'Setup', match: ['squads', 'table', 'initiative', 'deploy'] },
-  { key: 'order', label: 'Order', match: ['order', 'bid'] },
-  { key: 'action', label: 'Action', match: ['action'] },
-  { key: 'end', label: 'End', match: ['end', 'over'] },
-];
 const OPT_LABEL: Record<Option, string> = { move: 'Move & Act', syg: 'Stand Your Ground', legit: 'Leg It', shove: 'Shove Through' };
 const OPT_HELP: Record<Option, string> = {
   move: 'Move up to Speed, then ONE Action (Fist Fight / Order card / BB Active).',
@@ -40,6 +36,8 @@ export default function App() {
   const [retal, setRetal] = useState<string[]>([]);
   const [seedInput, setSeedInput] = useState('');
   const [bbView, setBbView] = useState<number | null>(null);
+  const [fixMode, setFixMode] = useState(false);
+  const [confirmRestart, setConfirmRestart] = useState(false);
   // layout: docks + hand remember their state; docks open by themselves only when there is room beside the table
   const ls = (k: string): boolean | undefined => { try { const v = localStorage.getItem(k); return v === '1' ? true : v === '0' ? false : undefined; } catch { return undefined; } };
   const [leftPref, setLeftPref] = useState<boolean | undefined>(() => ls('tb.left'));
@@ -58,6 +56,16 @@ export default function App() {
 
   const commit = (next: Game) => { setPast(p => [...p.slice(-199), g]); setG(next); };
   const undo = () => { if (!past.length) return; setG(past[past.length - 1]); setPast(p => p.slice(0, -1)); setFF(null); setScav(null); setRetal([]); };
+  const resetUi = () => { setPast([]); setSelected(null); setHover(null); setFF(null); setScav(null); setBids([]); setRetal([]); setFreeMove(false); setRuler(false); setDrawer(null); setBbView(null); setSeedInput(''); setConfirmRestart(false); };
+  const restart = (mode: 'rematch' | 'new') => {
+    if (mode === 'new') { setG(G.newGame(2)); resetUi(); return; }
+    // rematch: same seed (same table), same players / Big Bozzas / crews, fresh deal, back to deployment
+    let x = G.newGame(g.playerCount, g.seed);
+    x.players.forEach((p, i) => { const o = g.players[i]; p.name = o.name; p.bbId = o.bbId; p.comboId = o.comboId; });
+    x = G.confirmSquads(x); x = G.dealAndRoll(x); x = G.startDeploy(x);
+    G.log(x, `Rematch on table ${x.seed} — same crews, fresh deal.`);
+    setG(x); resetUi();
+  };
   const mut = (fn: (x: Game) => void) => { const x = G.clone(g); fn(x); commit(x); };
 
   // test hook (used by the screenshot script)
@@ -75,19 +83,19 @@ export default function App() {
   const sel = g.models.find(m => m.id === selected && !m.ko);
 
   const limitFor = (m: Model) => {
-    const s = G.stats(m);
+    const s = G.stats(m); const center = { x: m.x, y: m.y };
     if (g.phase === 'action' && act && act.modelId === m.id) {
-      if (act.option === 'syg') return { center: act.start, radius: 0, label: 'Standing Ground' };
-      if (act.option === 'legit') return act.leg >= 2 ? { center: act.start, radius: 0, label: 'Legged it' } : { center: act.start, radius: s.speed, label: `Leg It ${act.leg + 1}/2 · ${s.speed}″`, legs: act.leg === 0 ? 2 : 1 };
-      return { center: act.start, radius: s.speed, label: `${s.speed}″ ${act.option === 'shove' ? 'shove (straight)' : 'move'}` };
+      const mi = G.moveInfo(m, act);
+      const label = act.option === 'syg' ? 'Standing Ground — no move' : mi.spent ? 'Move spent' : act.option === 'legit' ? `Leg It move ${mi.leg + 1} of 2 · ${mi.left.toFixed(1)}″ left` : act.option === 'shove' ? `Shove ${s.speed}″ straight` : `${mi.left.toFixed(1)}″ left of ${s.speed}″`;
+      return { center, radius: mi.left, label, used: mi.used, total: mi.total };
     }
-    if (g.phase === 'action' && !act && !m.ko) return { center: { x: m.x, y: m.y }, radius: s.speed, label: `${s.speed}″ move` };
+    if (g.phase === 'action' && !act && !m.ko) return { center, radius: s.speed, label: `${s.speed}″ move`, used: 0, total: s.speed };
     return null;
   };
   const canDrag = (m: Model) => {
     if (freeMove && !m.ko && g.phase !== 'squads' && g.phase !== 'table') return true;
     if (g.phase === 'deploy') return m.owner === g.placer && !m.placed;
-    if (g.phase === 'action' && act) return act.modelId === m.id && act.option !== 'syg' && !(act.option === 'legit' && act.leg >= 2);
+    if (g.phase === 'action' && act) return act.modelId === m.id && !G.moveInfo(m, act).spent;
     return false;
   };
   const clampZone = (m: Model) => (g.phase === 'deploy' && !freeMove ? g.zones[m.owner] : null);
@@ -99,14 +107,15 @@ export default function App() {
     }
     const a = x.activation;
     if (a && a.modelId === id && !freeMove) {
-      const from = a.option === 'legit' ? a.start : { x: m.x, y: m.y };
-      const before = G.engagedWith(x, { ...m, x: a.option === 'move' ? a.start.x : from.x, y: a.option === 'move' ? a.start.y : from.y } as Model);
+      const from = { x: m.x, y: m.y }; const before = G.engagedWith(x, m);
+      const d = Math.hypot(p.x - from.x, p.y - from.y);
       m.x = p.x; m.y = p.y;
       const after = G.engagedWith(x, m).map(e => e.id);
       const leaving = a.option === 'shove' ? [] : before.filter(e => !after.includes(e.id));
-      G.log(x, `${m.name} ${a.option === 'legit' ? `Legs It (move ${a.leg + 1})` : a.option === 'shove' ? 'Shoves Through' : 'moves'} ${Math.hypot(p.x - a.start.x, p.y - a.start.y).toFixed(1)}″.`, m.owner);
+      const legNo = a.leg + 1; G.recordMove(a, m, d);
+      const mi = G.moveInfo(m, a);
+      G.log(x, `${m.name} ${a.option === 'legit' ? 'Legs It' : a.option === 'shove' ? 'Shoves Through' : 'moves'} ${d.toFixed(1)}″ (${a.option === 'legit' ? `move ${legNo} of 2` : `${mi.used.toFixed(1)}″ of ${mi.total}″ used`}).`, m.owner);
       if (leaving.length) { G.log(x, `⚠ Retaliation! ${leaving.map(e => e.name).join(', ')} swing first (free Fist Fight before the move).`, m.owner); setRetal(leaving.map(e => e.id)); }
-      if (a.option === 'legit') { a.leg++; a.start = { x: p.x, y: p.y }; }
       commit(x); return;
     }
     m.x = p.x; m.y = p.y; G.log(x, `${m.name} moved ${dist.toFixed(1)}″ (free move: push / card effect).`, m.owner); commit(x);
@@ -120,7 +129,7 @@ export default function App() {
     if (o.net > 0) G.changeBlood(x, def.id, -o.net, att.owner, 'Fist Fight');
     if (x.activation && x.activation.modelId === att.id && !ff!.free) x.activation.actionUsed = true;
     setRetal(r => r.filter(id => id !== att.id));
-    commit(x); setFF(null);
+    commit(x);
   };
   const playCard = (pi: number, c: string) => {
     const d = G.cardDef(c); const x = G.discardCard(g, pi, c, 'plays');
@@ -135,7 +144,6 @@ export default function App() {
 
   const engagedTargets = actModel ? G.engagedWith(g, actModel) : [];
   const layoutErrors = useMemo(() => validateLayout(g.clutter, g.playerCount), [g.clutter, g.playerCount]);
-  const phaseKey = PHASES.find(p => p.match.includes(g.phase))!.key;
   const bbPi = bbView ?? (sel ? sel.owner : g.phase === 'action' ? g.current : 0);
   const lastLog = g.log.slice(-3).reverse();
   const setupPhase = g.phase === 'squads' || g.phase === 'table' || g.phase === 'initiative';
@@ -151,23 +159,21 @@ export default function App() {
   return <div className="app">
     <header>
       <div className="brand"><h1>TAVERN BRAWL</h1></div>
-      <div className="tracker">
-        <div className="turns">{[1, 2, 3, 4].map(t => <span key={t} className={`pint ${g.turn === t ? 'now' : g.turn > t ? 'done' : ''}`} title={`Turn ${t}`}><svg viewBox="0 0 20 28"><path d="M3 3 h14 l-1.6 22 h-10.8 z" className="glass" /><path d="M4 9 h12 l-1.2 15 h-9.6 z" className="ale" /><path d="M3 3 h14 v5 h-14 z" className="head" /></svg><b>{t}</b></span>)}</div>
-        <div className="phases">{PHASES.map(p => <span key={p.key} className={`ph ${phaseKey === p.key ? 'now' : ''}`}>{p.label}</span>)}</div>
-        <div className="who">{g.phase === 'action' ? <><i style={{ background: g.players[g.current].color }} />{g.players[g.current].name} to act</> : g.phase === 'deploy' && !G.allPlaced(g) ? <><i style={{ background: g.players[g.placer].color }} />{g.players[g.placer].name} places</> : g.phase === 'over' ? 'Last orders!' : g.turn ? `Turn ${g.turn}` : 'Setting up'}</div>
-      </div>
       <div className="tools">
         <span className="seed" title="Table seed — replay this layout">Seed <b>{g.seed}</b></span>
         <button onClick={undo} disabled={!past.length} title="Undo (Ctrl+Z)">↶<span className="lb"> Undo</span></button>
         <button className={ruler ? 'on' : ''} onClick={() => setRuler(!ruler)} title="Tape measure: drag on the table">📏<span className="lb"> Tape</span></button>
-        <button className={freeMove ? 'on' : ''} onClick={() => setFreeMove(!freeMove)} title="Free move: drag any model with no limits (pushes, card moves)">✋<span className="lb"> Free move</span></button>
+        <button className={freeMove ? 'on' : ''} onClick={() => setFreeMove(!freeMove)} title="Free move (card effects / pushes): drag a model with no distance limit. Normal movement is limited to what the activation allows.">✋<span className="lb"> Free move</span></button>
         <button className={drawer === 'rules' ? 'on' : ''} onClick={() => setDrawer(drawer === 'rules' ? null : 'rules')} title="The game in one minute">⏱<span className="lb"> 1-minute rules</span></button>
+        <button className={fixMode ? 'on' : ''} onClick={() => setFixMode(!fixMode)} title="Corrections: show the manual ± adjusters (tokens, score, blood) for fixing a mistake. Everything is automatic otherwise.">🛠<span className="lb"> Fix</span></button>
         <button className={drawer === 'key' ? 'on' : ''} onClick={() => setDrawer(drawer === 'key' ? null : 'key')} title="Key to the table">🗝<span className="lb"> Key</span></button>
+        <button className="restart" onClick={() => setConfirmRestart(true)} title="Restart: rematch on the same table or start a new game">↻<span className="lb"> Restart</span></button>
       </div>
     </header>
+    <Tracker g={g} sel={sel} bidsLen={bids.length} ffOpen={!!ff} />
     <main className="stage" ref={stageRef}>
       {leftOpen && <aside className="dock left">
-        <PlayerMats g={g} onTokens={(pi, k, d) => mut(x => { const p = x.players[pi]; if (k === 'order') p.orderTokens = Math.max(0, p.orderTokens + d); else p.commandTokens = Math.max(0, p.commandTokens + d); G.log(x, `${p.name} ${d > 0 ? 'gains' : 'loses'} a${k === 'order' ? 'n Order' : ' Command'} Token (manual).`, pi); })}
+        <PlayerMats g={g} manual={fixMode} onBlood={(id, d) => mut(x => { G.changeBlood(x, id, d, null, 'manual correction'); })} onTokens={(pi, k, d) => mut(x => { const p = x.players[pi]; if (k === 'order') p.orderTokens = Math.max(0, p.orderTokens + d); else p.commandTokens = Math.max(0, p.commandTokens + d); G.log(x, `${p.name} ${d > 0 ? 'gains' : 'loses'} a${k === 'order' ? 'n Order' : ' Command'} Token (manual).`, pi); })}
           onScore={(pi, d) => mut(x => { x.players[pi].score = Math.max(0, x.players[pi].score + d); G.log(x, `${x.players[pi].name} score ${d > 0 ? '+1' : '−1'} (manual).`, pi); })} />
         {g.models.length > 0 && <>
           <div className="bbtabs">{g.players.map((p, i) => <button key={i} className={bbPi === i ? 'on' : ''} style={{ ['--pc' as string]: p.color }} onClick={() => setBbView(bbView === i ? null : i)}>{p.name}</button>)}</div>
@@ -231,7 +237,10 @@ export default function App() {
               <div className="actbox" style={{ borderColor: g.players[actModel.owner].color }}>
                 <b>{actModel.name}</b> · {OPT_LABEL[act.option]} <small>({act.via === 'order' ? 'Order Token' : 'Command Token'})</small>
                 <p>{OPT_HELP[act.option]}</p>
-                <p className="dim">Action: {act.actionUsed ? 'used' : 'available'} · Buff slot: {act.buffUsed ? 'used' : 'free'}</p>
+                {(() => { const mi = G.moveInfo(actModel, act); return act.option === 'syg' ? <p className="mv">No movement on Stand Your Ground.</p> : <div className="mvbar"><div className="mvt"><i style={{ width: `${Math.min(100, mi.total ? (mi.used / mi.total) * 100 : 0)}%` }} /></div>
+                  <p className="mv"><b>{mi.used.toFixed(1)}″ of {mi.total}″ used</b> · {mi.spent ? 'move spent' : `${mi.left.toFixed(1)}″ left`}{act.option === 'legit' ? ` · move ${mi.leg + 1} of 2` : ''}</p>
+                  {act.option === 'legit' && act.leg < 2 && <button onClick={() => commit(G.nextLeg(g))}>{act.leg === 0 ? 'Done with move 1 → move 2' : 'Done moving'}</button>}</div>; })()}
+                <p className="dim">Action: {act.option === 'legit' || act.option === 'shove' ? 'none on this option' : act.actionUsed ? 'used' : 'available'} · Buff slot: {act.buffUsed ? 'used' : 'free'}</p>
               </div>
               {retal.length > 0 && <div className="retal"><b>⚠ Retaliation first</b>{retal.map(id => { const e = g.models.find(m => m.id === id)!; return e.ko ? null : <button key={id} onClick={() => setFF({ att: id, def: actModel.id, free: true })}>{e.name} swings (free FF)</button>; })}<button onClick={() => setRetal([])}>Done</button></div>}
               {act.option !== 'legit' && act.option !== 'shove' && !act.actionUsed && <>
@@ -258,7 +267,8 @@ export default function App() {
           {g.phase === 'end' && <div className="step">
             <h2>Turn {g.turn} · End Phase</h2>
             {g.endReport.length ? <ul>{g.endReport.map((t, i) => <li key={i}>{t}</li>)}</ul> : <p>No Prize claims this turn.</p>}
-            <button className="big" onClick={() => commit(G.orderPhase(g))}>Start Turn {g.turn + 1} →</button>
+            {G.mustDiscard(g).length > 0 && <p className="warn">Hand limit {G.HAND_LIMIT}: {G.mustDiscard(g).map(pi => `${g.players[pi].name} must discard ${G.handExcess(g, pi)}`).join(' · ')}.</p>}
+            <button className="big" disabled={G.mustDiscard(g).length > 0} onClick={() => commit(G.orderPhase(g))}>{G.mustDiscard(g).length ? `Discard to ${G.HAND_LIMIT} first` : `Start Turn ${g.turn + 1} →`}</button>
           </div>}
           {g.phase === 'over' && <div className="step over">
             <h2>Last orders!</h2>
@@ -296,10 +306,12 @@ export default function App() {
       </div>
       {hasHand && (scav ? <HandPanel g={{ ...g, players: g.players.map((p, i) => i === scav.pi ? { ...p, hand: scav.cards } : p) }} pi={scav.pi} reveal={true} setReveal={() => {}} onPlay={() => {}} onDiscard={() => {}} onDraw={() => {}} active={handShown}
         selectMode="Scavenge: keep one of these two — the other is discarded." onPick={c => { const other = scav.cards.find(k => k !== c); let x = g; if (other) x = G.discardCard(g, scav.pi, other); commit(x); setScav(null); }} />
-        : <HandPanel g={g} pi={handPi} reveal={reveal} setReveal={setReveal} active={handShown} onPlay={c => playCard(handPi, c)} onDiscard={c => commit(G.discardCard(g, handPi, c))} onDraw={() => commit(G.drawFor(g, handPi, 1, 'manual'))}
+        : <HandPanel g={g} pi={handPi} reveal={reveal} setReveal={setReveal} active={handShown} onPlay={c => playCard(handPi, c)} onDiscard={c => commit(G.discardCard(g, handPi, c))} onDraw={fixMode ? () => commit(G.drawFor(g, handPi, 1, 'manual correction')) : undefined}
           selectMode={g.phase === 'bid' && handPi === bids.length ? 'Bid: choose a card (its tip value counts), or press “Bid nothing”.' : undefined}
           onPick={g.phase === 'bid' && handPi === bids.length ? c => { const b = [...bids, c]; if (b.length === g.playerCount) { commit(G.resolveBids(g, b)); setBids([]); } else setBids(b); } : undefined} />)}
     </footer>
+    {G.mustDiscard(g).length > 0 && <DiscardModal key={G.mustDiscard(g)[0]} g={g} pi={G.mustDiscard(g)[0]} onDiscard={c => commit(G.discardCard(g, G.mustDiscard(g)[0], c))} onUndo={past.length ? undo : undefined} />}
+    {confirmRestart && <RestartModal onRematch={() => restart('rematch')} onNew={() => restart('new')} onCancel={() => setConfirmRestart(false)} canRematch={g.models.length > 0 && g.phase !== 'squads'} />}
     <Tooltip g={g} h={hover} />
   </div>;
 }

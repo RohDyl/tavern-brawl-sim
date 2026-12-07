@@ -92,8 +92,8 @@ export function ModelCard({ m }: { m: Model }) {
   </div>;
 }
 
-export function PlayerMats({ g, onTokens, onScore }: { g: Game; onTokens: (pi: number, kind: 'order' | 'command', d: number) => void; onScore: (pi: number, d: number) => void }) {
-  return <div className="mats">{g.players.map((p, pi) => {
+export function PlayerMats({ g, manual, onBlood, onTokens, onScore }: { g: Game; manual: boolean; onBlood: (id: string, d: number) => void; onTokens: (pi: number, kind: 'order' | 'command', d: number) => void; onScore: (pi: number, d: number) => void }) {
+  return <div className={`mats ${manual ? 'manual' : ''}`}>{g.players.map((p, pi) => {
     const ms = g.models.filter(m => m.owner === pi);
     const active = (g.phase === 'action' && g.current === pi) || (g.phase === 'deploy' && g.placer === pi);
     return <div key={pi} className={`mat ${active ? 'active' : ''} ${p.out ? 'out' : ''}`} style={{ ['--pc' as string]: p.color }}>
@@ -104,7 +104,7 @@ export function PlayerMats({ g, onTokens, onScore }: { g: Game; onTokens: (pi: n
         <div className="tok" title="Command Tokens"><span className="coin">●</span><b>{p.commandTokens}</b><small>command</small><span className="adj"><button onClick={() => onTokens(pi, 'command', -1)}>−</button><button onClick={() => onTokens(pi, 'command', 1)}>+</button></span></div>
         <div className="tok" title="Cards in hand"><span>🂠</span><b>{p.hand.length}</b><small>hand</small></div>
       </div>
-      <div className="roster">{ms.map(m => <span key={m.id} className={`chip ${m.ko ? 'ko' : ''} ${isBloodied(m) ? 'bl' : ''}`} title={m.name}>{m.kind === 'bb' ? '♛' : m.short} <i>{m.ko ? 'KO' : `${m.blood}`}</i></span>)}</div>
+      <div className="roster">{ms.map(m => <span key={m.id} className={`chip ${m.ko ? 'ko' : ''} ${isBloodied(m) ? 'bl' : ''}`} title={m.name}>{m.kind === 'bb' ? '♛' : m.short} <i>{m.ko ? 'KO' : `${m.blood}`}</i>{manual && !m.ko && <span className="adj"><button onClick={() => onBlood(m.id, -1)}>−</button><button onClick={() => onBlood(m.id, 1)}>+</button></span>}</span>)}</div>
     </div>;
   })}</div>;
 }
@@ -139,7 +139,7 @@ export function Tooltip({ g, h }: { g: Game; h: HoverInfo }) {
   return <div className="tooltip" style={{ left, top }}><h5>{title}</h5>{body}</div>;
 }
 
-export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw, selectMode, onPick, active = true }: { active?: boolean; g: Game; pi: number; reveal: boolean; setReveal: (b: boolean) => void; onPlay: (c: string) => void; onDiscard: (c: string) => void; onDraw: () => void; selectMode?: string; onPick?: (c: string) => void }) {
+export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw, selectMode, onPick, active = true }: { active?: boolean; g: Game; pi: number; reveal: boolean; setReveal: (b: boolean) => void; onPlay: (c: string) => void; onDiscard: (c: string) => void; onDraw?: () => void; selectMode?: string; onPick?: (c: string) => void }) {
   const p = g.players[pi]; if (!p) return null;
   const fan = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(900);
@@ -195,10 +195,10 @@ export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw,
 
   return <div className="hand" style={{ ['--pc' as string]: p.color, ['--cw' as string]: cw + 'px', ['--ch' as string]: ch + 'px' }}>
     <div className="hand-head">
-      <span className="htitle">{p.name}'s hand <small>({n}{n > 7 ? ' — over the limit of 7' : ''}) · deck {g.deck.length} · discard {g.discard.length}</small></span>
+      <span className="htitle">{p.name}'s hand <small>({n}{n > 7 ? ' — limit 7: discard down at the End Phase' : ''}) · deck {g.deck.length} · discard {g.discard.length}</small></span>
       <span className="btns">
         <button onClick={() => setReveal(!reveal)}>{reveal ? 'Hide hand' : 'Show hand'}</button>
-        {!onPick && <button onClick={onDraw}>Draw 1</button>}
+        {!onPick && onDraw && <button onClick={onDraw}>Draw 1 (fix)</button>}
       </span>
     </div>
     {selectMode && <div className="pick-note">{selectMode}</div>}

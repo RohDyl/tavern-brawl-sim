@@ -35,3 +35,11 @@ node scripts/shots.mjs # screenshots → ../shots/ + layout & combat self-tests 
 - Zoom: mouse wheel / trackpad pinch / two-finger touch pinch around the pointer; drag empty table (or two fingers) to pan; +, - and Fit table buttons. Measuring and model dragging work at any zoom.
 - Models are top-down base tokens to scale (25 mm Scrapper, 32 mm Brute and Big Boss) with player-colour rim, role emblem, label, blood pips and activated / engaged / bloodied / KO states.
 - `node app/scripts/shots16.mjs` checks the full board fits at 1024x514, 1280x800, 390x844 and 844x390, zoom/pan/hand behaviour, and writes `shots/16-*.png`.
+
+## v0.3 — tracker, strict movement, hand limit, restart
+- **Phase & turn tracker** (always on, under the header): Turn x/4, Order ▸ Action ▸ End with the steps inside, whose go it is (colour + name), what to do next in plain words, the alternation queue with token counts, and a five-step activation stepper (choose model ▸ option ▸ move ▸ action ▸ done) with the live "x.x″ of y″ used". "Crews" opens per-model status (activated, tokens, blood).
+- **Movement is enforced**: dragging clamps at what the option allows; the total path over several drags counts; once spent the model can't move again this activation. Undo restores it. "Free move" (card effects) and the 🛠 Fix adjusters are the labelled manual overrides.
+- **Hand limit 7 is a rule**: End Phase step 3 forces a discard picker; the next turn is blocked until every hand is ≤ 7. Drawing is not capped (rules).
+- **Automatic bookkeeping**: Order/Command Tokens are spent on activation, Fist Fight damage goes straight to Blood (Bloodied flip, KO removal and points follow), Prizes are claimed and scored in the End Phase.
+- **Restart** button (header): Rematch (same table seed + crews, fresh deal, back to deployment) or New game.
+- Checks: `node app/scripts/shots17.mjs` (tracker / movement clamp / forced discard / restart / art on every dealt card).

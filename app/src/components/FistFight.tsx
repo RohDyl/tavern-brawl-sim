@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Game, Model } from '../game';
 import { stats, gangUp, inCover, isBloodied, edgeDist } from '../game';
 import { classifyAttack, classifyDefence, resolve, type AtkResult, type DefResult } from '../combat';
@@ -39,7 +39,7 @@ export default function FistFight({ g, attacker, defender, free: free0, primary,
   const [digIn, setDigIn] = useState(false);
   const [def, setDef] = useState<number[] | null>(null);
   const [whoops, setWhoops] = useState(false);
-  const [dmgAdj, setDmgAdj] = useState(0);
+  const [dmgAdj] = useState(0);
   const atkBloodied = isBloodied(attacker), defBloodied = isBloodied(defender);
   const ignoreCover = cot && atkBloodied && !free;
   const defValue = cover && !ignoreCover ? D.defCover : D.def;
@@ -65,6 +65,10 @@ export default function FistFight({ g, attacker, defender, free: free0, primary,
     lines.push(`Result: ${R!.crits} crit, ${R!.hits} hit, ${R!.critBlocks} crit block, ${R!.blocks} block → ${net} damage.`);
     onApply({ net, lines, attackerCost: cot && !free ? 1 : 0, defenderCost: digIn ? 1 : 0 });
   };
+  // automatic bookkeeping: as soon as the dice are final (nothing landed, or the defence is rolled) the damage goes straight to Blood
+  const [applied, setApplied] = useState<{ net: number } | null>(null);
+  const done = useRef(false);
+  useEffect(() => { if (R && !done.current) { done.current = true; setApplied({ net }); apply(); } });
   const resLabel = (r: string) => ({ crit: 'CRIT', hit: 'HIT', miss: 'MISS', critblock: 'CRIT BLOCK', block: 'BLOCK', fail: 'FAIL' } as Record<string, string>)[r];
 
   return <div className="ff">
@@ -108,12 +112,12 @@ export default function FistFight({ g, attacker, defender, free: free0, primary,
         <label className="chk"><input type="checkbox" checked={digIn} disabled={defender.blood <= 1} onChange={e => setDigIn(e.target.checked)} /> Dig In <small>(1 blood: +{defBloodied ? 3 : 2} def dice)</small></label>
         <div className="row"><span>Bonus def dice</span><Stepper v={defBonus} set={setDefBonus} min={0} max={6} /><small>Trash Can Lid, Hold the Line, Bar Tray…</small></div>
         <div className="mods"><span>{landed} landed</span>{thick > 0 && <span>+1 Thick-Skinned</span>}{sygDef > 0 && <span>+1 Stand Your Ground</span>}{digDice > 0 && <span>+{digDice} Dig In</span>}{defBonus > 0 && <span>+{defBonus} cards</span>}</div>
-        {landed > 0 ? <button className="big" onClick={() => setDef(Array.from({ length: nDef }, () => d20()))}>Roll {nDef} defence {nDef === 1 ? 'die' : 'dice'} 🛡</button> : <div className="note">Nothing landed — no defence needed.</div>}
+        {landed > 0 && !applied ? <button className="big" onClick={() => setDef(Array.from({ length: nDef }, () => d20()))}>Roll {nDef} defence {nDef === 1 ? 'die' : 'dice'} 🛡</button> : <div className="note">Nothing landed — no defence needed.</div>}
       </div>}
       {def && <>
         <div className="lbl">Defence · ≤{defValue} block · ={defValue} crit block · 1 fail {mode === 'reroll' && <b> — tap a die to reroll</b>}</div>
         <div className="dice">{def.map((v, i) => <div key={i} className="dwrap"><Die v={v} res={defRes![i]} onClick={() => clickDef(i)} /><small>{resLabel(defRes![i])}</small></div>)}</div>
-        <div className="btns"><button className={mode === 'reroll' ? 'on' : ''} onClick={() => setMode(mode === 'reroll' ? 'none' : 'reroll')}>Reroll a die</button></div>
+        <div className="btns" hidden={!!applied}><button className={mode === 'reroll' ? 'on' : ''} onClick={() => setMode(mode === 'reroll' ? 'none' : 'reroll')}>Reroll a die</button></div>
       </>}
       {R && <div className="ff-result">
         <div className="tally">
@@ -121,8 +125,8 @@ export default function FistFight({ g, attacker, defender, free: free0, primary,
           <span className="t-cb">−{R.blockedByCrit} crit blocks</span><span className="t-b">−{R.blockedByBlocks} blocks</span>
         </div>
         <div className="dmg"><span className="n">{net}</span><span>{net === 0 ? 'PERFECT PARRY' : net === 1 ? 'BLOOD LOST' : 'BLOOD LOST'}</span></div>
-        <div className="row"><span>Adjust damage</span><Stepper v={dmgAdj} set={setDmgAdj} min={-5} max={5} /><small>Hold the Line (Bruiser), Cheap Shot (Grifter)…</small></div>
-        <button className="big" onClick={apply}>Apply {net} damage to {defender.name}</button>
+        <div className="applied">✓ {net === 0 ? `${defender.name} takes no damage.` : `${defender.name} loses ${net} blood — applied automatically.`}</div>
+        <button className="big" onClick={onClose}>Done</button>
       </div>}
     </div>}
   </div>;

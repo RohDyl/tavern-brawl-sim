@@ -12,7 +12,7 @@ export interface Model {
 }
 export interface Player { name: string; color: string; bbId: string; comboId: string; score: number; orderTokens: number; commandTokens: number; hand: string[]; passed: boolean; out: boolean; }
 export type Option = 'move' | 'syg' | 'legit' | 'shove';
-export interface Activation { modelId: string; option: Option; via: 'order' | 'command'; start: Pt; leg: number; actionUsed: boolean; buffUsed: boolean; }
+export interface Activation { modelId: string; option: Option; via: 'order' | 'command'; start: Pt; leg: number; used: number; actionUsed: boolean; buffUsed: boolean; }
 export type Phase = 'squads' | 'table' | 'initiative' | 'deploy' | 'order' | 'bid' | 'action' | 'end' | 'over';
 export interface LogEntry { t: number; turn: number; who: number | null; text: string; }
 export interface Game {
@@ -37,6 +37,10 @@ export function stats(m: Model) {
 export const bloodiedAt = (m: Model) => m.kind === 'bb' ? Math.floor(m.maxBlood / 2) : CREW[m.kind].bloodiedAt;
 export const isBloodied = (m: Model) => m.kind === 'bb' ? m.flipped : m.blood <= bloodiedAt(m);
 export const koPoints = (m: Model) => (m.kind === 'bb' ? 3 : CREW[m.kind].koPts);
+export const HAND_LIMIT = 7;
+export const handExcess = (g: Game, pi: number) => Math.max(0, g.players[pi].hand.length - HAND_LIMIT);
+/** Players who still have to discard down to the hand limit (End Phase step 3 — blocks the next turn). */
+export const mustDiscard = (g: Game) => (g.phase === 'end' ? g.players.map((_, pi) => pi).filter(pi => !g.players[pi].out && handExcess(g, pi) > 0) : []);
 export const actLimit = (m: Model) => (m.kind === 'brute' ? 2 : 1);
 
 export function newGame(playerCount = 2, seed = newSeed()): Game {
@@ -117,6 +121,7 @@ export function nextPlacer(g: Game) {
 export const allPlaced = (g: Game) => g.models.every(m => m.placed);
 
 export function orderPhase(g0: Game): Game {
+  if (mustDiscard(g0).length) return g0; // rules: End Phase step 3 — discard down to 7 before the next turn starts
   const g = clone(g0);
   g.turn += 1; g.phase = 'order'; g.activation = null; g.passStreak = 0; g.endReport = [];
   log(g, `══ TURN ${g.turn} — Order Phase ══`);
@@ -170,11 +175,32 @@ export function activate(g0: Game, id: string, option: Option, via: 'order' | 'c
   if (via === 'order') { p.orderTokens--; m.orderActs++; } else { p.commandTokens--; m.cmdActs++; }
   if (m.sygDef) { m.sygDef = false; }
   if (option === 'syg' && m.kind === 'brute') m.sygDef = true;
-  g.activation = { modelId: id, option, via, start: { x: m.x, y: m.y }, leg: 0, actionUsed: option === 'legit' || option === 'shove', buffUsed: false };
+  g.activation = { modelId: id, option, via, start: { x: m.x, y: m.y }, leg: 0, used: 0, actionUsed: option === 'legit' || option === 'shove', buffUsed: false };
   g.passStreak = 0;
   const optName = { move: 'Move & Act', syg: 'Stand Your Ground', legit: 'Leg It', shove: 'Shove Through' }[option];
   log(g, `${p.name} activates ${m.name} (${via === 'order' ? 'Order Token' : 'Command Token'}) — ${optName}.`, m.owner);
   return g;
+}
+// ---- movement allowance (FullRules §06): Move & Act = up to Speed; Leg It = Speed twice; Shove Through = Speed in one straight line; Stand Your Ground = none.
+export const MOVE_EPS = 0.05;
+export interface MoveInfo { total: number; used: number; left: number; spent: boolean; leg: number; legs: number; }
+export function moveInfo(m: Model, a: Activation | null): MoveInfo {
+  const speed = stats(m).speed;
+  if (!a) return { total: speed, used: 0, left: speed, spent: false, leg: 0, legs: 1 };
+  if (a.option === 'syg') return { total: 0, used: 0, left: 0, spent: true, leg: 0, legs: 1 };
+  if (a.option === 'shove') return { total: speed, used: a.used, left: a.used > 0 ? 0 : speed, spent: a.used > 0, leg: 0, legs: 1 };
+  if (a.option === 'legit') { const left = a.leg >= 2 ? 0 : Math.max(0, speed - a.used); return { total: speed, used: a.used, left, spent: a.leg >= 2, leg: Math.min(a.leg, 1), legs: 2 }; }
+  const left = Math.max(0, speed - a.used); return { total: speed, used: a.used, left, spent: left < MOVE_EPS, leg: 0, legs: 1 };
+}
+/** Add a measured move (inches travelled this drag) to the activation's running total. */
+export function recordMove(a: Activation, m: Model, d: number) {
+  a.used += d;
+  if (a.option === 'legit' && stats(m).speed - a.used < MOVE_EPS) { a.leg++; a.used = 0; }
+}
+export function nextLeg(g0: Game): Game {
+  const g = clone(g0); const a = g.activation; if (!a || a.option !== 'legit' || a.leg >= 2) return g0;
+  const m = g.models.find(x => x.id === a.modelId)!;
+  a.leg++; a.used = 0; log(g, `${m.name} ${a.leg >= 2 ? 'is done moving' : 'starts the second move of Leg It'}.`, m.owner); return g;
 }
 export function endActivation(g0: Game): Game {
   const g = clone(g0); const a = g.activation; if (!a) return g;
@@ -251,7 +277,7 @@ export function endPhase(g0: Game): Game {
     if (owners.length === 1) { pz.claimedBy = owners[0]; g.players[owners[0]].score += 3; const t = `🏆 ${g.players[owners[0]].name} claims ${pz.id.replace('prize', 'Prize ')} with ${near.map(m => m.name).join(' & ')} (+3).`; g.endReport.push(t); log(g, t, owners[0]); }
     else if (owners.length > 1) { const t = `${pz.id.replace('prize', 'Prize ')} is contested — nobody claims it.`; g.endReport.push(t); log(g, t); }
   }
-  g.players.forEach((p, pi) => { if (p.hand.length > 7) { g.endReport.push(`${p.name} must discard down to 7 (holding ${p.hand.length}).`); log(g, `${p.name} must discard ${p.hand.length - 7} card(s) to get down to 7.`, pi); } });
+  if (g.turn < 4) g.players.forEach((p, pi) => { if (p.hand.length > HAND_LIMIT) { g.endReport.push(`${p.name} must discard down to 7 (holding ${p.hand.length}).`); log(g, `${p.name} must discard ${p.hand.length - 7} card(s) to get down to 7.`, pi); } });
   if (g.turn >= 4) { g.phase = 'over'; finalScore(g, false); }
   return g;
 }

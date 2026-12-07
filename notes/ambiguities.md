@@ -36,14 +36,12 @@ Plain-language list. The sim's provisional choice is in *italics*.
 12. **Cheap Shot "one above" Skill** makes Skill+1 a Crit even though Skill+1 would otherwise miss. *Sim: counts as Crit.*
 13. **Movement measurement.** "All distances measured edge to edge" — for a move, the sim measures how far the base's centre travels
     (same thing as any point on the base). Range rings are drawn on that basis.
-14. **Leg It area.** Two moves "any direction" ⇒ reachable area is a circle of 2×Speed; the sim shows both rings but doesn't force a
-    turn point.
+14. **Leg It / path measuring.** "Move up to Speed twice. Each move may go a different direction." *Sim (v0.3): each of the two moves has its own Speed allowance; a move is measured as the total of the straight drags you make (so several small drags cannot add up to more than Speed). The second move starts automatically when the first is used up, or press "Done with move 1". Move & Act = one Speed allowance (up to), Shove Through = one straight drag of up to Speed. The move ring shrinks to what is left. Free move stays as a labelled manual override for pushes / card moves. Paths are not checked against crossing models or tall Clutter (Shove Through's "path can't cross" is on the player).*
 15. **Bid ties when nobody held initiative before** (Turn 2 always has a holder, so fine for 2p) — only matters in 3–4p (see 1).
 16. **Healed BB**: card flips "permanently" when Bloodied; *sim keeps it flipped even if healed above half.*
 17. **Player count 3–4 in general** — Dyl says the game supports 2–4, but nothing on the live site covers it (checked FullRules,
     SetupGuide, QuickRef, both ref-card pages and the Tracker page). Everything 3–4p in the sim is a placeholder until the rules say.
-18. **Order Phase draw at Turn 1.** The opening hand is 5, and the Turn 1 Order Phase also draws 1 per model, so a 5-model crew starts
-    Turn 1 holding 10 (limit 7 only bites in the End Phase). Reads as intended, but worth confirming.
+18. **Order Phase draw at Turn 1 / hand limit.** FullRules (Turn Structure → Drawing & Hand Limit): "Hand limit: 7. You may hold more than 7 cards until the End Phase, then discard down to 7" and End Phase step 3 "Discard down to 7 cards"; the Tuning Dials page says "Don't cap the Order-Phase draw". So there is NO cap on drawing; the opening hand is 5 and the Turn 1 Order Phase still draws 1 per model, so a 5-model crew starts Turn 1 holding up to 10. *Sim (v0.3): drawing is uncapped; at the End Phase (turns 1–3) each player over 7 must discard down — the next turn cannot start until they have (forced picker). After Turn 4 the game ends at End Phase step 2, before the discard step, so no discard is forced.* Unclear only whether the Turn-1 10-card start is intended; it follows the text literally.
 19. **Prize claim by a model touching two tokens / contested between 3+ players** — "both players" wording; *sim: contested if more
     than one side has an unengaged model in range.*
 
