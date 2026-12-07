@@ -1,0 +1,606 @@
+
+Tavern Brawl — Official Rulebook v9.2
+ ⭐ 🍺 ⭐
+ Official Rulebook — Second Edition (v9.2)
+ TAVERN BRAWL
+ The Impromptu Tabletop Skirmisher
+ It started over a spilled pint. Now half the pub is involved. Command your crew of misfits, use whatever you can grab, and be the last one standing — or at least the least unconscious.
+ 🍺 TAVERN BRAWL
+ ComponentsYour SquadSetupCore RulesTurn StructureActionsCombatBloodiedDesperate ActsGear CardsBig BozzasWinningQuick RefTuning Dialsv9.2
+ 01
+ Components
+ | | Component | Quantity
+ | Meeples or miniatures | Per squad
+ | d20 | 1 per player
+ | Measuring tape or ruler (at least 10") | 1 per player
+ | Blood tokens (red) | ~60 shared
+ | Order tokens | ~15 per player (Brutes take 2)
+ | Command tokens (coins) | 1 per player per turn
+ | Gear deck | 72 cards
+ | Big Bozza cards (double-sided) | 1 per BB
+ | Signature cards | 1 per BB
+ | Model reference cards | Scrapper & Brute
+ | Prize Tokens | 3
+ 🍺 The Table Is the Terrain
+No terrain pieces needed. Objects on the table count as Clutter (Scavenge) and Cover (+4 Defence). Make each piece of Clutter at least 1" across, so "touching Clutter" is fair. Models move around Clutter taller than 1" and may climb over lower Clutter freely.
+Mark each activation by placing the spent Order Token beside the model. Several Scrappers share one reference card, and a Brute may activate twice, so don't rely on rotating a card. Clear those tokens in the Order Phase.
+ ⏱ Game Duration
+The game lasts 4 turns or until one squad is fully KO'd.
+ 📖 The Three Stats
+Every model has Skill (how well it hits), Blood (its health), and Defence (how well it blocks).
+ 02
+ Building Your Squad
+ Every squad must include one Big Bozza (BB). Then spend 4 points on the rest of your crew.
+ | | Model | Cost | Notes
+ | Big Bozza | Free | Must include exactly 1
+ | Scrapper | 1 point | Quick but fragile
+ | Brute | 2 points | Slow but tough
+ | | Model | Skill | Blood | Speed | Atk Dice | Def | Cover
+ | Scrapper | 10 | 4 | 4" | 2 | 10 | 14
+ | Brute | 14 | 7 | 3" | 3 | 6 | 10
+ Atk is the number of dice a model rolls for a Fist Fight (it already includes the v9 bonus die). Ranged Gear cards roll only the dice printed on the card.
+ Example Squads
+BB + 4 Scrappers
+BB + 2 Brutes
+BB + 1 Brute + 2 Scrappers
+ 🪨 Brute — Heavy Hitter
+A Brute generates 2 Order Tokens in the Order Phase instead of 1, and may be activated twice per turn (one Order Token each). A Command Token may still activate it a third time.
+🛡 Thick-Skinned. A Brute always rolls +1 defence die against any attack that lands at least one die (this stacks with Stand Your Ground, cards and Dig In). This counts as a bonus defence die, so Dart stops it.
+There is no activation cap. Command Tokens stack on top of those Order Tokens — with the Colonel's Tactical Genius a Brute can activate four times. Worth watching.
+ ⭐ Command Token
+Your BB generates one Command Token per turn. Losing your BB means losing this for the rest of the game. Command Tokens are separate from Order Tokens.
+ 03
+ Setting Up
+1. Table: any table about 36" × 30" (90 × 75 cm) is ideal. Anything 30–36" deep plays well; avoid tables deeper than 36", where Turn 1 has little action. Objects on it become terrain.
+2. Each player takes one edge. Deploy within 6" of your edge. That strip is your deployment zone.
+3. Place the 3 Prize Tokens along the centre line, at least 6" apart and at least 6" from each deployment zone (so at least 12" from each table edge).
+4. Shuffle the Gear deck. Each player draws an opening hand of 5 cards.
+5. Both roll a d20. Highest wins Turn 1 initiative. Reroll ties.
+6. Alternate placing models one at a time. Initiative player places first.
+ 🩸 Starting Blood
+Scrapper — 4
+Brute — 7
+Big Bozza — see card
+ 💀 KO'd
+A model at 0 blood tokens is immediately removed from the table.
+ ✋ Opening Hand
+Both players draw a flat 5 cards regardless of squad size — leaner crews get a fuller start.
+ 04
+ Core Concepts
+ 👊 Engaged
+Within 1" of an enemy model, measured base edge to base edge (for meeples, from the edge of the meeple's footprint). All distances are measured the same way. Affects Retaliation and Fist Fights. A model may be engaged with more than one enemy.
+ 👁 Line of Sight
+Trace a straight line attacker to target. Blocked by models and terrain taller than the model.
+ 🛡 Cover
+A model is in Cover if it is within 1" of a piece of Clutter that lies between it and the attacker (a line from attacker to defender crosses the Clutter). In Cover, its Defence value is +4. Cover applies to Fist Fights and ranged attacks. The same object counts as Clutter for Scavenge.
+ 📖 Glossary
+ Turn — one full round (Order, Action and End Phase) shared by both players. The game lasts 4 turns.
+ Activation — one model taking its option (Move & Act, Stand Your Ground, Leg It or Shove Through). "This turn" means until the End Phase of the current turn.
+ Action — the one thing you do after moving: a Fist Fight, one Order card, or a BB Active. Leg It and Shove Through have no Action.
+ Free / Buff — one Free Action card per activation, played on top of the Action. It does not cost an Order Token.
+ Reaction — played in response to the trigger printed on the card (or, if none, a declared action). No Order cost.
+ On a hit — the attack deals at least 1 damage after defence.
+ Free Fist Fight — a Fist Fight that costs no Order Token and no Action (Retaliation, reactions, Running Start, Mother Malone, and so on). It rolls the model's Atk dice plus passive bonuses only: no Gang Up, no Stand Your Ground, no buff cards, no Come On Then!. The defender still defends normally, including Cover and Thick-Skinned.
+ Bonus dice — extra dice from cards, Stand Your Ground, Dig In and Thick-Skinned. Dart stops bonus defence dice.
+ Push — move the model directly away from the source the stated distance. It stops early at other models, terrain taller than 1" and the table edge. Pushing never provokes Retaliation. Big Sal can't be pushed.
+ Clutter — an object on the table, at least 1" across. Touching it lets you Scavenge. Within 1" of it, with it between you and the attacker, is Cover.
+ 05
+ Turn Structure
+ 🏆 What you're playing for
+KO the whole enemy squad and you win immediately. Otherwise the game ends after Turn 4 and the most points wins: a Prize is 3, the enemy BB is 3, a Brute is 2, a Scrapper is 1. Tiebreakers and the full claim rules are in Winning.
+ 1
+Order Phase
+Clear every spent Order Token from beside models. Activations reset.
+Gain 1 Order Token per model on the table, including BB (Brutes: 2).
+Place a Command Token coin beside your BB's card (if alive).
+Draw 1 Gear card per friendly model on the table (incl. BB).
+Bid for initiative (Turn 2 onwards).
+ 💰 Initiative — Tip the Barman (Turn 2+)
+Each player may bid one card face down (or bid nothing). Reveal together. Tip values rank 10c < 20c < 50c < R1 < R2. Highest tip wins; if only one player bids, they win. All bid cards are discarded.
+No bids: the current holder keeps initiative. Tie: the player who did NOT have initiative last turn wins.
+ Order Tokens are a shared pool
+Gain 1 Order Token per model on the table, including BB (Brutes give 2). The tokens sit in one pool, but each model may be activated by only one Order Token per turn — a Brute by up to two (Heavy Hitter). Command Tokens are separate. A card that says otherwise (Daily Special) can still activate a model that has already used its Order Tokens.
+ Drawing & Hand Limit
+ Your card income scales with your surviving crew — draw 1 per model each Order Phase. Wide squads run a card engine; lean squads rely on big swings and Scavenge.
+Hand limit: 7. You may hold more than 7 cards until the End Phase, then discard down to 7.
+When the Gear deck runs out, shuffle the discard pile to form a new deck. If both are empty, no more cards are drawn.
+ Command Token
+ Generated by your BB. Spending a Command Token is your activation for that slot in the alternation. You may spend it whenever it is your turn to activate, even if you still have Order Tokens. It may activate any friendly model — even one already activated this turn.
+Each model may only benefit from one Command Token activation per turn, unless a specific ability states otherwise. If your BB is KO'd, no Command Token is generated for the rest of the game. There is no separate cap on total activations.
+ 2
+Action Phase
+ The initiative player decides who activates first. Players alternate. Spend 1 Order Token (or a Command Token) → choose a legal model → place that spent Order Token beside the model → take the activation (see Section 06). A Brute may be chosen twice, once per Order Token.
+ Passing: No tokens or choose not to activate. Phase ends when both pass consecutively.
+ 3
+End Phase
+1. Claim Prize Tokens. Any unengaged model within 1" of a Prize Token claims it — score 3 points and remove the token. Measure to the edge of the token. One model may claim more than one token. All claims are simultaneous. Engaged models never claim. If both players have an unengaged model within 1" of the same Prize Token, it is contested: nobody claims it and it stays on the table.
+2. If this is Turn 4, the game ends — score it (see Winning). Wipe-outs are checked immediately at any time, not only here.
+3. Discard down to 7 cards.
+ 06
+ Actions
+ Activation sequence
+ 1) Spend an Order Token (or Command Token) and choose the model and option (Move & Act / Stand Your Ground / Leg It / Shove Through). 2) Move. 3) Take the Action (Fist Fight, Order card or BB Active). You may play your one buff/Free card at any point during steps 2–3, and Desperate Acts at their printed timing. 4) Scavenge if touching Clutter. Reactions may interrupt at any declared step.
+ Leg It and Shove Through skip step 3 — no Action this activation. You may still play a buff/Free card and Desperate Acts on Leg It.
+ ⚡ Your Activation
+ Spend 1 Order Token to activate a model (a Brute may do this twice per turn). On Move & Act it may Move up to its Speed AND take ONE Action, and may play ONE buff / Free Action card on top.
+ Your Action is ONE of:
+ Fist Fight an engaged enemy, or
+play one Order card (e.g. a ranged attack or heal), or
+use your BB's Active ability.
+ The Move and the Action are separate — on Move & Act you always get to move and take an Action. You simply cannot Fist Fight and play an Order card in the same activation; they share the one Action slot. Reactions and Desperate Acts are separate and may still be played at their proper timing (a Desperate Act may stack on top of your one buff card — that's your Hail-Mary lane).
+ Your Options — Pick One
+ ⚔️
+Move & Act
+The default. Move up to Speed, then Fist Fight an engaged enemy OR play 1 Order card (or use a BB ability).
+⚠️ Provokes Retaliation if you start within 1" and the move takes you out of 1".
+ 🥊
+Stand Your Ground
+No movement → Fist Fight. Scrapper: +1 attack die. Brute: +1 defence die until this Brute's next activation starts (with Heavy Hitter that may be later this turn).
+ 💨
+Leg It
+Move up to Speed twice. Each move may go a different direction. No Action this activation; you may still play a buff/Free card and Desperate Acts.
+⚠️ Provokes Retaliation on each move that leaves 1".
+ 🚶
+Shove Through
+Move up to Speed in a straight line. The path can't cross a model or terrain taller than 1". No Action this activation.
+✦ Does not provoke Retaliation, even if the model started engaged. Only Greasy Floor stops it.
+ 🎴 Scavenge — a Free Action
+Each model may Scavenge once per turn. A model touching Clutter draws 2 Gear cards, keeps 1, and discards the rest. It does not use your Action — fighting in the junk pays off.
+ 07
+ Combat
+ Must be engaged (within 1") to make a Fist Fight — including a free Fist Fight. One rule governs every die, attack or defence: roll exactly the value = Crit, roll a natural 1 = automatic fail.
+ ⚔️🛡 Combat Resolution
+ Step 1 — Attack. Roll your attack dice. Each die:
+ Exactly your Skill → CRIT: deals 2 damage; can only be stopped by a Crit Block.
+ 2 up to your Skill → Hit: deals 1 damage.
+ Natural 1 → Miss.
+ Defensive Reactions (Pocket Sand, Trash Can Lid, Dig In, Whoops!) are played after the attack dice are rolled and before any defence dice are rolled. For Pocket Sand, the defender chooses which attack die is removed.
+ Step 2 — Defence. Roll one defence die per landed attack die (Hit or Crit), plus any bonus dice from cards, stance or Thick-Skinned. Each die:
+ Exactly your Defence → CRIT BLOCK: stops 2 damage — it can cancel a Crit, or mop up two Hits.
+ 2 up to your Defence → Block: stops 1 Hit. (A normal Block cannot touch a Crit.)
+ Natural 1 → Fail.
+ Step 3 — Resolve. Assign blocks to the defender's advantage. Net damage = everything left unblocked. You can never block more damage than was dealt. The defender loses that much Blood.
+ 🎯 Worked Example
+Brute (Skill 14, 3 dice) rolls 14, 9, 1 → one Crit (2 dmg) + one Hit (1 dmg) + a miss = 3 raw, 2 landed dice. The defender may now play Pocket Sand, Trash Can Lid, Dig In or Whoops! before defence dice.
+Scrapper (Def 10) rolls 2 defence dice: 10, 6 → a Crit Block + a Block. The Crit Block cancels the Crit; the Block stops the Hit. Net: 0 — a perfect parry!
+If the defender had been a Brute, Thick-Skinned would add a third defence die, because at least one attack die landed.
+ | | Model | Defence | In Cover
+ | Scrapper | 10 | 14
+ | Brute | 6 | 10
+ | Barfly / Mob Boss / Grifter BB | 10 | 14
+ | Bruiser BB | 6 | 10
+ 👥 Gang Up
+Scrappers roll +1 attack die per friendly Scrapper within 4", max +2. Applies only to a model's primary Fist Fight — never to free, extra, or Reaction Fist Fights.
+ Retaliation
+ When an engaged model starts a move within 1" of an enemy and that move takes it out of 1", or plays a ranged card while engaged, every enemy it was engaged with makes a free Fist Fight first.
+Does not cost Orders or an Action. Resolves before the provoking action.
+If the provoker is KO'd, their action is cancelled.
+If the provoker is KO'd mid-Retaliation, all remaining retaliations from that trigger cancel.
+Retaliation cannot trigger further Retaliation. Gang Up does not apply (it's a free Fist Fight).
+ Ranged Attacks
+ Only via Gear cards. Require Line of Sight. They roll only the dice printed on the card.
+You may not ranged-attack an enemy you are engaged with — throw fists, not bottles.
+You may target a different, unengaged enemy, but this provokes Retaliation from everyone engaging you.
+ Push
+ Push: move the model directly away from the source the stated distance. It stops early at other models, terrain taller than 1" and the table edge. Pushing never provokes Retaliation. Big Sal can't be pushed.
+ 🍺 A few rounds at the bar
+ A full activation. A Scrapper starts 3" from an enemy, moves into 1", plays Broken Bottle, and Fist Fights. No Retaliation — it did not start that move within 1".
+ Gang Up. Three friendly Scrappers, two of them within 4" of the one fighting: +2 dice, which is the cap. The third is 5" away and adds nothing. A free Fist Fight would get none of them.
+ Retaliation chain. A Brute starts within 1" of two Scrappers and Legs It out. Both make a free Fist Fight first. If the first KO's the Brute, the second is cancelled and Leg It never happens.
+ A Brute's two goes. Spend one Order Token, place it beside the Brute, and fight. Later, spend the second and activate it again. Stand Your Ground's extra defence die ends when that second activation starts. A Command Token can still wake it a third time.
+ Prize or a standoff. Your unengaged Scrapper and their unengaged Brute are both within 1" of a Prize: contested, nobody claims it. If only your Scrapper is there, you claim it — and one model may claim two tokens in the same End Phase.
+ 08
+ Blood & The Bloodied State
+ | | Model | Max Blood | Bloodied At
+ | Scrapper | 4 | 2 or fewer
+ | Brute | 7 | 3 or fewer
+ | BB | See card | Half or below
+ Losing vs. Spending Blood
+Losing = damage from attacks or cards. Spending = using a Desperate Act. Both reduce your count. At 0 — KO'd, removed from table.
+If several effects would save a model from KO (Last Stand, Won't Stay Down), its owner picks one; the others are not used up.
+ 🩸 Becoming Bloodied
+Big Bozzas: Flip card to Bloodied side permanently.
+Scrappers & Brutes: Track via token count. Bloodied effects apply at half Blood or below.
+ 🔥 Bloodied = Unlock
+When Bloodied, your Desperate Acts switch to their enhanced versions, and you may perform two Desperate Acts per activation. Getting hurt makes you dangerous.
+ 09
+ Desperate Acts
+ Three clean gambles — one for Moving, one for Hitting, one for Blocking. All are paid in blood, sit outside your Action slot, and may stack on top of a buff card.
+ The Rules of Desperation
+ Cost is paid in blood. Minimum cost 1.
+A Desperate Act can never reduce you below 1 blood — you cannot KO yourself.
+Each model may use one Desperate Act per activation (two if Bloodied). This counts Desperate Acts used as Reactions during an enemy's activation.
+Bloodied isn't a discount; it's an unlock to the enhanced effect.
+ 🏃 Get Out of My Way — Move
+Normal:1 bloodReactionMove up to 3" immediately. Does not provoke Retaliation. May be played during any activation, yours or your opponent's.
+Bloodied:1 bloodMove up to 5", and you may ignore enemy models while moving (must end in an unoccupied space).
+ 👊 Come On Then! — Hit
+Normal:1 bloodFreeYour next Fist Fight this activation: +2 attack dice. Does not apply to a free Fist Fight.
+Bloodied:1 bloodAlso crit on your Skill or one number below, and ignore cover.
+ 🛡 Dig In — Block
+Normal:1 bloodReactionAfter the attack dice are rolled and before defence dice, roll +2 defence dice against that attack.
+Bloodied:1 bloodRoll +3 defence dice instead.
+ 10
+ Gear Cards
+ Order
+Your Action for the activation. One per activation.
+ Reaction
+Played in response to the trigger printed on the card (or, if none, a declared action). No Order cost. If both players react to the same thing, the non-active player plays first, then the active player; each Reaction resolves fully before the next. Cut Off may answer any card (and may be Cut Off in turn).
+ Free / Buff
+One per activation, on top of your Action. Buffs layer onto a Fist Fight.
+ ⭐ Special Action
+ Each Special Action card defines exactly when it may be played — the timing printed on the card overrides normal play rules. Special Actions do not cost an Order Token unless stated. No archetype bonuses apply to Special Action cards.
+ Archetype Bonuses
+Archetype bonuses require your matching BB to be alive. KO'd BB = bonuses lost for the rest of the game.
+🍺 Barfly👊 Bruiser🤜 Mob Boss🃏 Grifter
+ ⚠️ Buff Cap
+Only one buff / Free Action card per activation — no stacking Broken Bottle + Knuckle Down on one punch. A Desperate Act may still stack on top of that one card.
+ Common Cards
+ Cue BallOrder
+Range 6" LoS. Roll 1 attack die. On hit, target can't use Get Out of My Way until your next turn.🍺 Draw 1 card after resolving.
+Common ×2Tip: 20c
+ Pickled Egg JarOrder
+Range 4" LoS. Roll 2 attack dice.🍺 If in cover, roll 3 dice instead.
+Common ×3Tip: 20c
+ Pool CueOrder
+Range 3" LoS. Roll 1 attack die. On hit, push target 2".👊 Push 3" instead.
+Common ×3Tip: 10c
+ Broken BottleFree
+Add 1 attack die to a Fist Fight this activation.👊 Bruiser: Scrappers add 2 dice instead.
+Common ×3Tip: 20c
+ Pocket SandReaction
+After the attack dice are rolled and before defence dice, the defender chooses 1 attack die to remove. Minimum 1.🃏 Also draw 1 card.
+Common ×3Tip: 20c
+ Greasy FloorReaction
+Play when an enemy declares Leg It or Shove Through. Movement = 0" this action. The activation (and its Order Token) is still spent; the model may still play a buff card.🍺 If in cover, move 2" free after resolving.
+Common ×3Tip: 20c
+ Right Back AtchaReaction
+Play when your model takes damage from a Fist Fight. Attacker loses 2 blood.👊 Attacker loses 3 instead.
+Common ×3Tip: 10c
+ Lucky ShoeFree
+Reroll one of your dice rolled during this activation (attack or defence). Must use the new result.🃏 Reroll up to 2 dice instead.
+Common ×3Tip: 10c
+ Knuckle DownFree
+Your next Fist Fight this activation: +1 attack die. If your model is a Brute, +2 instead.
+Common ×2Tip: 20c
+ Hold the LineFree
+Play during your own activation on any friendly model. It rolls +2 defence dice against its next attack. Lasts until that attack is resolved or the End Phase, whichever comes first.👊 Bruiser: Crits against this model deal 1 damage instead of 2 this attack.
+Common ×2Tip: 20c
+ Get Him LadsFree
+Until end of activation, all your Scrappers roll +1 attack die on Fist Fights.🤜 Also +1 defence die.
+Common ×2Tip: 20c
+ Bar TrayFree
+Play during your own activation on any friendly model. It rolls +1 defence die against its next attack. Lasts until that attack is resolved or the End Phase, whichever comes first.🤜 Affect up to 2 models.
+Common ×2Tip: 20c
+ Left ShoeFree
+Move 2" in any direction. No Retaliation. Combo — discard Right Shoe alongside this card: move 8" instead.🍺 After this move, draw 1 Gear card.
+Common ×2Tip: 10c
+ Right ShoeFree
+Move 2" in any direction. No Retaliation. Combo — discard Left Shoe alongside this card: move 8" instead.
+Common ×2Tip: 10c
+ Whoops!Reaction
+After the attack dice are rolled and before defence dice, move 2". If the target is now out of range (or no longer engaged, for a Fist Fight), the attack misses. This move does not provoke Retaliation.🍺 Move 3" instead.
+Common ×2Tip: 10c
+ Uncommon Cards
+ Med KitOrder
+Friendly model within 1" (may be this model) regains 3 blood. Cannot exceed max Blood.🤜 Range extends to 4".
+Uncommon ×2Tip: 50c
+ Last OrdersOrder
+Turn 4 Only. One model regains 3 blood (up to max) and rolls +1 attack die until end of turn.🤜 Affect up to 2 models.
+Uncommon ×1Tip: 50c
+ Rally the CrewFree
+Friendly model within 2" (may be this model) regains 2 blood. Cannot exceed max Blood.🤜 Range 4". Restore 3 instead.
+Uncommon ×2Tip: 50c
+ Second WindFree
+Draw 2 Gear cards.🍺 Draw 3 instead.
+Uncommon ×2Tip: 50c
+ Last StandFree
+Choose any friendly model on the table. The next time it would be KO'd by an attack or card effect, it keeps 1 blood instead. Once per game per model. If another effect would also save it, the owner picks one; the rest are not used up.
+Uncommon ×2Tip: 50c
+ DartOrder
+Range 8" LoS. Roll 1 attack die. Ignores cover. No bonus defence dice may be added against this attack (this includes Thick-Skinned).🍺 Range increases to 10".
+Uncommon ×2Tip: R1
+ Cheap ShotFree
+Your next Fist Fight this activation: a die rolling your Skill, one below, or one above is a Crit.🃏 Grifter: on a Crit, target loses 1 extra blood.
+Uncommon ×2Tip: R1
+ Closing TimeFree
+Until end of activation, one friendly model rolls +1 attack die AND +1 defence die.🤜 Mob Boss: affect up to 2 friendly models.
+Uncommon ×2Tip: R1
+ Duck!Reaction
+Play when a ranged card targets your model. Redirect to any other model within 2" of your model (friend or foe), ignoring range and LoS.🃏 Also draw 1 card.
+Uncommon ×2Tip: R1
+ He Started It!Reaction
+When an enemy attacks one of your models, a friendly model within 6" of the attacker or the model being attacked rolls 1 attack die (using its own Skill, no LoS needed) against the attacker first. The attacker defends normally. The attacker can't play Reactions.🃏 Roll 2 dice instead.
+Uncommon ×2Tip: R1
+ Trash Can LidReaction
+After the attack dice are rolled and before defence dice, roll +1 defence die against that attack.👊 Roll +2 defence dice instead.
+Uncommon ×2Tip: R1
+ Rare Cards ×2
+ AshtrayOrder
+Range 5" LoS. Roll 1 attack die against target. On a hit, every other model within 2" of the target (friend or foe) loses 1 blood token. No roll.🤜 Mob Boss: Splash radius 3".
+Rare ×2Tip: R2
+ Bar StoolOrder
+Range 5" LoS. Roll 3 attack dice. Only playable by a Brute.👊 Bruiser: If your BB is a Bruiser, any model in your squad may play this card.
+Rare ×2Tip: R2
+ Bar TabOrder
+Range 4" LoS. Target enemy model loses 3 blood (no roll, no defence). Counts as a ranged card (can't target an enemy you're engaged with; provokes Retaliation).🃏 Play as a Reaction instead of an Order.
+Rare ×2Tip: R2
+ Flying DrunkOrder
+Move one of your models up to 8" in any direction. Ignores terrain, not models. Must end in an unoccupied space. Does not provoke Retaliation.👊 If the model ends engaged, that enemy loses 2 blood.
+Rare ×2Tip: R2
+ Special Cards ×2
+ 🚪 The BouncerSpecial
+Must be played before any model activates. If both players want to play a Bouncer, the initiative player goes first.
+Target opponent loses 1 Order Token this turn. If they have none, this has no effect."He's not paid to argue. He's paid to point at the door."
+Special ×2Tip: R2
+ 🍽️ Daily SpecialSpecial
+May be played any time it is your turn to activate.
+Gain 1 Order Token immediately. It may be spent to activate any friendly model — including one already activated this turn."Today's special: a second wind, served warm."
+Special ×2Tip: R2
+ ✂️ Cut OffSpecial
+Play when any player plays any Gear card — including another Cut Off. Cut Off may answer any card, and may itself be Cut Off.
+That card is cancelled and discarded with no effect. Any costs already paid still apply. Chains until no further Cut Offs."Sorry mate, you've had enough."
+Special ×2Tip: R2
+ 11
+ Big Bozzas & Archetypes
+ BB cards are double-sided — when Bloodied (half Blood or below), flip permanently. Each BB's Signature may be used once per turn at the timing printed on it (Reactions fire in the enemy's activation). A card marked Once per game (Won't Stay Down) is used once per game. A Signature never uses the buff slot, is never in the Gear deck, and is never discarded. A BB's Active ability is its Action for that activation (it does not also Fist Fight, unless the ability says so).
+ 👊 Bruiser
+High Blood, aggressive. Gets into melee and stays there. Defence 6.
+ 🍺 Barfly
+Cover-based, card-hungry, dangerous from range. Defence 10.
+ 🤜 Mob Boss
+Scales with squad size. Commands allies. Defence 10.
+ 🃏 Grifter
+Reactive, unpredictable, disrupts opponent. Defence 10.
+ 👊 Bruiser Big Bozzas
+ Big Sal
+👊 Bruiser
+Skill 14Blood 7Spd 3"Atk 2Def 6/10
+ Passive
+Dead Weight
+Cannot be pushed or moved by any card effect.
+ Active (your Action)
+Table Flip
+Push all enemy models within 3" back 2". Each loses 1 blood token.
+ Desperate Act — 2 blood / Bloodied: 1 blood
+You're All Getting It
+Push all enemy models within 3" back 2" (Bloodied: 4"). Each loses 2 blood.
+ ✦ Last Warning · ReactionPlay when Sal takes damage. All attacks against Sal roll 1 fewer die this turn. Minimum 1.
+ Mad Maggie
+👊 Bruiser
+Skill 12Blood 5Spd 3"Atk 2Def 6/10
+ Passive
+The More It Hurts
+For every 2 blood below her max (5), Maggie rolls +1 attack die on Fist Fights. Maximum +2 bonus dice.
+ Active (your Action)
+Frenzy
+Make 2 Fist Fight attacks this activation. The More It Hurts, buff cards and Come On Then! apply to the first Fist Fight only. Cannot use Get Out of My Way this turn.
+ Desperate Act — 1 blood (both)
+Feed the Rage
++2 attack dice on next Fist Fight. Bloodied: on a hit, push target 2".
+ ✦ Won't Stay Down · Reaction · Once per gameWhen Maggie would lose her last blood token, she keeps 1 instead. If another effect would also save her, her owner picks one; the rest are not used up.
+ Brickhouse Barry
+👊 Bruiser
+Skill 13Blood 8Spd 3"Atk 2Def 6/10
+ Passive
+Thick Skull
+Enemies reroll 1 die on ranged attacks against Barry.
+ Active (your Action)
+Running Start
+Instead of your normal Move, move up to 6" toward an enemy. Does not provoke Retaliation. If you end engaged, make a free Fist Fight.
+ Desperate Act — 2 blood / Bloodied: 1 blood
+Run Through
+Move Speed straight. Free Fist Fight vs the first enemy passed within 1". Bloodied: +1 attack die.
+ ✦ You're In My Seat · ReactionWhen an enemy moves within 1" of Barry, make a free Fist Fight against it before it finishes moving. On a hit, its movement ends.
+ 🍺 Barfly Big Bozzas
+ Barmaid Bessie
+🍺 Barfly
+Skill 12Blood 8Spd 4"Atk 2Def 10/14
+ Passive
+Knows Every Corner
+Move through Clutter without stopping. Ignores movement penalties from card effects, including effects that reduce movement to 0. Greasy Floor has no effect on Bessie.
+ Active (your Action)
+This One's On Me
+One friendly model within 4" draws 2 cards.
+ Desperate Act — 1 blood (both)
+Behind the Bar
+Draw 2 cards immediately. Bloodied: Draw 3 instead.
+ ✦ I Know This Place · FreePlace Bessie next to any Clutter on the table regardless of distance, not within 3" of a Prize Token. Does not count as movement; does not provoke Retaliation. Cannot attack this turn.
+ Lucky Lenny
+🍺 Barfly
+Skill 11Blood 5Spd 4"Atk 2Def 10/14
+ Passive
+Always Near a Drink
+Start of each turn: draw 1 card.
+ Active (your Action)
+Bottle Collection
+Draw 3 cards. Play 1 ranged card from them as part of this Action (normal ranged rules apply). Keep the rest.
+ Desperate Act — 2 blood / Bloodied: 1 blood
+On the House
+One die in your next roll automatically succeeds. Roll the remaining dice as normal.
+ ✦ Didn't See That Coming · FreeBefore a ranged attack this turn: ignore cover and opponent cannot play Reaction cards.
+ One-Eyed McGee
+🍺 Barfly
+Skill 13Blood 6Spd 4"Atk 2Def 10/14
+ Passive
+Low Tactics
++1 attack die when attacking a damaged model.
+ Active (your Action)
+Headbutt
+Target engaged enemy loses 1 blood token. That enemy cannot use Desperate Acts until the end of this turn.
+ Desperate Act — 2 blood / Bloodied: 1 blood
+Dirty Work
+Roll McGee's normal attack dice (2) against any enemy model within 6" in LoS (Bloodied: 9"). No Reactions allowed.
+ ✦ Sucker Punch · ReactionWhen an enemy moves within 1" of McGee, make a free Fist Fight against it before it finishes moving.
+ 🤜 Mob Boss Big Bozzas
+ The Colonel
+🤜 Mob Boss
+Skill 11Blood 6Spd 4"Atk 2Def 10/14
+ Passive
+Calculated
+Once per turn, reroll 1 die from any roll the Colonel makes.
+ Active (your Action)
+Tactical Genius
+Gain 1 extra Command Token this turn. Both Command Tokens may be spent on the same model, on top of that model's Order Token activations. There is no activation cap — a Brute can reach four (its two Order Tokens, plus both Command Tokens).
+ Desperate Act — 2 blood / Bloodied: 1 blood
+Fall In
+One friendly model within 6" activates for free, even if it has already activated this turn. Bloodied: any model on the table.
+ ✦ Flanking Manoeuvre · OrderMove up to 2 friendly Scrappers within 6" up to 4" each for free. No Retaliation.
+ Mother Malone
+🤜 Mob Boss
+Skill 13Blood 7Spd 5"Atk 2Def 10/14
+ Passive
+Everyone Listens to Mam
+Friendly Scrappers within 4" use Malone's Skill 13 for all their attacks (Fist Fight and ranged).
+ Active (your Action)
+Get In There
+Move one friendly Scrapper within 6" their full Speed. No Retaliation.
+ Desperate Act — 2 blood / Bloodied: 1 blood
+Mother's Wrath
+Scrappers within 4" roll +1 attack die this turn. Bloodied: range extends to 6".
+ ✦ Back Me Up, Lads · ReactionWhen Malone is attacked, every friendly Scrapper within 4" makes a free Fist Fight against the attacker if it is engaged with that Scrapper; otherwise no effect. (Free Fist Fights — no Gang Up.)
+ Tiny
+🤜 Mob Boss
+Skill 10Blood 7Spd 5"Atk 2Def 10/14
+ Passive
+Underestimated
+Enemies cannot use Gang Up against Tiny.
+ Active (your Action)
+Ankle Biter
+Engaged enemy loses 1 Order Token. If the target has no Order Tokens remaining, this has no effect.
+ Desperate Act — 1 blood | Reaction
+You Missed
+When targeted by a ranged attack: move 2" (Bloodied: 4") before it resolves.
+ ✦ Not So Tiny · ReactionAfter Tiny is attacked, immediately make a free Fist Fight against the attacker if it is engaged with Tiny; otherwise no effect.
+ 🃏 Grifter Big Bozzas
+ Slick Vince
+🃏 Grifter
+Skill 12Blood 5Spd 4"Atk 2Def 10/14
+ Passive
+Hard to Read
+Enemies must fully declare their action before you decide whether to play a Reaction.
+ Active (your Action)
+Palmed Card
+Set 1 card from your hand aside face down. During one later friendly activation this turn you may play it as that activation's Free Action (replacing its buff slot), even if it is an Order card. If it is unused by the End Phase, discard it.
+ Desperate Act — 2 blood / Bloodied: 1 blood
+I'll Have That
+When opponent plays a Gear card, add it to your hand after it resolves. Bloodied: also draw 1 card.
+ ✦ That's My Card · ReactionDiscard 1 card from your hand. Cancel any Gear card your opponent just played.
+ 12
+ Winning
+ Scoring
+ 3pts
+Claim a Prize Token
+ 1pt
+KO an enemy Scrapper
+ 2pts
+KO an enemy Brute
+ 3pts
+KO the enemy BB
+ ⚠️ Self-KO Scoring
+Points for KO'ing a model are awarded to the opponent regardless of cause — including BB area effects. (A model can never KO itself by spending blood on a Desperate Act.)
+ Victory Conditions
+ ⚡ Immediate Win
+All enemy models KO'd at any point — you win immediately. If both squads are fully KO'd at the same moment (Right Back Atcha, Ashtray splash, Table Flip), there is no immediate win: score normally, then apply the tiebreakers.
+ 🏆 After 4 Turns
+If this is Turn 4, the game ends and the player with most points wins.
+ Tiebreakers (in order)
+ Whose BB is still alive
+Whose BB has more blood remaining
+If still tied — draw
+ Concurrent Triggers
+When two effects would happen at the same time, the player with initiative chooses which resolves first.
+ 13
+ Quick Reference
+ The printable companion is the Core Quick Reference. This summary matches it. The full Gear list, with every Order and Reaction card, is in Section 10 — that list is the source of truth for card text.
+ Activation
+ | | You get | Details
+ | Move | Up to Speed on Move & Act. Running Start replaces it. Stand Your Ground doesn't move
+ | + 1 Action | Fist Fight OR Order card OR BB ability
+ | + 1 Buff/Free | One Free Action card, layered on top
+ | Leg It | Move twice, no Action; buff and Desperate Acts still allowed
+ | Shove Through | Up to Speed in a straight line. No Action. No Retaliation, even if you started engaged
+ | Stand Your Ground | No move: Scrapper +1 atk / Brute +1 def die until that Brute's next activation starts
+ | Scavenge | Each model, once per turn, touching Clutter — draw 2 keep 1
+ | Heavy Hitter | Brutes: 2 Order Tokens, activate twice. A Command Token may still activate a third time
+ Combat
+ | | Step | Rule
+ | Attack die | ≤ Skill = Hit (1 dmg). Exactly Skill = Crit (2 dmg, needs Crit Block). Nat 1 = miss
+ | Defence dice | 1 per landed attack die, + bonuses (Thick-Skinned adds one when any die lands)
+ | Defensive Reactions | Pocket Sand, Trash Can Lid, Dig In, Whoops! — after attack dice, before defence. Defender picks the Pocket Sand die
+ | Defence die | ≤ Def = Block (1). Exactly Def = Crit Block (2). Nat 1 = fail
+ | Crit Block | Cancels a Crit, or two Hits
+ | Damage | Total unblocked
+ | Gang Up | +1 die per Scrapper within 4", max +2. Primary FF only
+ Desperate Acts
+ | | Act | Normal | 🩸 Bloodied
+ | Get Out of My Way | 1 · move 3" | 1 · move 5", ignore models
+ | Come On Then! | 1 · +2 atk dice | 1 · +2 dice, crit-fish, no cover
+ | Dig In | 1 · +2 def dice | 1 · +3 def dice
+ Card Economy
+ | | When | Draw
+ | Opening hand | 5 (flat)
+ | Each Order Phase | 1 per model on table
+ | Scavenge | Each model: 2, keep 1 (free, once per turn)
+ | Deck empty | Shuffle the discard. If both are empty, no more draws
+ | Hand limit | 7 (discard in End Phase)
+ Deck
+ | | Rarity | Breakdown | Total
+ | Common | 7 types ×3, 8 types ×2 | 37
+ | Uncommon | 10 types ×2, 1 type ×1 | 21
+ | Rare | 4 types ×2 | 8
+ | Special | 3 types ×2 | 6
+ | Total | 33 types | 72
+ Key Rulings
+ | | Rule | Summary
+ | Crit vs Crit | A Crit Block cancels a Crit attack
+ | Nat 1 | Auto-fail on attack AND defence dice
+ | Defence scaling | Roll 1 die per landed attack die
+ | Move & Action | You always move AND take one Action
+ | Ranged + engaged | Can't shoot who you're engaged with
+ | Shoot elsewhere | Provokes Retaliation from engagers
+ | Atk dice | Fist Fight dice, bonus die already included. Ranged cards roll only what's printed
+ | On a hit | At least 1 damage after defence
+ | Free Fist Fight | Atk + passives only. No Gang Up, Stand Your Ground, buffs or Come On Then!
+ | Cover | Within 1" of Clutter between you and the attacker. +4 Def. Fist Fights and ranged
+ | Buff cap | 1 buff/Free card per activation; a DA may stack
+ | Desperate Acts | Never below 1 blood. Each model: 1 per activation (2 if Bloodied), including reactions in an enemy activation
+ | Get Out of My Way | Any activation, yours or your opponent's
+ | BB ability | Is your Action that activation. Signature once per turn at its printed timing
+ | Gang Up | Primary Fist Fight only
+ | Contested Prize | Both sides have an unengaged model within 1" — nobody claims it
+ | Shoe Combo | Play one shoe, discard the other — move 8" total
+ | Palmed Card | One later friendly activation this turn, even an Order card. Replaces that buff slot. Discard if unused at the End Phase
+ | No activation cap | Order Tokens plus Command Tokens stack. Colonel + a Brute can reach four. Watch it
+ 14
+ Tuning Dials Playtest appendix
+ Levers for the table, not secret rules. Heavy Hitter and Thick-Skinned are core now. Reach for a dial only if the problem actually shows up, and don't stack several at once.
+ 🛡 Brutes too strong, or too weak? Sim-tested
+Thick-Skinned and Heavy Hitter are the live rules. Too strong? Drop Thick-Skinned first. Too weak? Brute Blood 8. Do not use Def 8 — it overshoots.
+ 🥊 Stand Your Ground + DA stacking Untested
+By default these stack (a Scrapper can plant for +1 die and Come On Then!). Dial: if that combo feels oppressive, rule that Stand Your Ground's bonus does not stack with a Desperate Act on the same swing.
+ 🛡 Defensive reactions feel too slow? Sim-tested
+Live rule: play them after the attack roll, before defence dice. Dial: if defence feels too reactive or slow, declare defensive reactions before the roll. Use this only together with a Brute re-tune — blind reactions shift the 4 Scrapper vs 2 Brute matchup hard.
+ 🃏 Card hoarding (Barfly/Grifter)? Sim-tested
+The 7-card End-Phase discard should handle it. Dial: lower the hand limit to 6. Don't cap the Order-Phase draw — that hurts wide squads.
+ 📏 Turn 1 too quiet, or too bloody? Sim-tested
+The ideal table is about 36" × 30". Turn 1 too quiet → shrink the depth (30" → 24"). Too bloody → go to 36" deep. Avoid anything deeper than 36".
+ 🛡 Un-killable cover-turtle BB? Parked
+Bonus defence dice stay uncapped. Over-investing in defence is its own tax. No sign of an unkillable boss in the v9.2 sims (most games end in a wipe, and every Bozza sits inside 45–55%). Dial, if it ever shows up: cap bonus defence dice at +2 per attack. If you adopt that, give Dig In Bloodied a different unlock so it isn't dead.
+ 🔭 The 3 Things To Watch
+ Do Brutes feel tanky but not oppressive? Four Scrappers against two Brutes should be a coin flip.
+ Colonel + 2 Brutes. There is no activation cap, so Tactical Genius on a double-activating Brute is four goes. Maggie, Barry and Big Sal still like the top of the table.
+ Wipe-outs ended about 72% of sim games. Do prizes still matter at the table, and does anyone ever fire a ranged Order card?
+ 15
+ What's New in v9.2
+ v9.2 is the v9.1 book with the Brute fix, the Big Bozza rebalance, and a pass to make every page say the same thing. Gear cards were not retuned.
+ 🪨 Brutes
+Heavy Hitter. A Brute generates 2 Order Tokens and may activate twice per turn. A Command Token may still activate it a third time. Thick-Skinned. +1 defence die against any attack that lands at least one die. It stacks, and Dart stops it. No activation cap.
+ 👑 Big Bozzas
+Maggie Skill 12, Blood 5, rage max +2; Frenzy's rage, buffs and Come On Then! hit the first swing only. Sal Blood 7. Barry's Running Start replaces his Move, and You're In My Seat is within 1". Lenny Blood 5 and draws every turn. Tiny Blood 7, Speed 5". Malone Speed 5". McGee Blood 6, and Sucker Punch is within 1". Bessie Blood 8, and I Know This Place can't end within 3" of a Prize Token.
+ 📏 Table & prizes
+About 36" × 30". Anything 30–36" deep plays well. Prizes sit on the centre line, 6" apart and 6" from each deployment zone. A contested prize is claimed by nobody.
+ 📖 Rulings pinned down
+Glossary, activation sequence, cover in Fist Fights, defensive reactions after the attack roll (the defender picks the Pocket Sand die), Scavenge once per model, Get Out of My Way on your own activation, Shove Through as the whole activation, and the clarified lines for Vince, the Colonel, Malone and Lenny. The old per-card version tags now live here.
+ ⭐ 🍺 💥 🍺 ⭐
+ Tavern Brawl v9.2 — The table already has everything you need.

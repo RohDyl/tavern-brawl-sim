@@ -1,0 +1,56 @@
+# Ambiguities / gaps found while building the sim (v9.2)
+
+Plain-language list. The sim's provisional choice is in *italics*.
+
+## Not defined by the rules
+1. **3–4 players.** Every page is written for 2 players ("both roll", "both pass", "the opponent"). Nothing on deployment, prize
+   count, initiative ties, alternation order or who scores a KO with 3–4 players.
+   *Sim (all marked PROVISIONAL in-app): same 36×30 table; P1 bottom edge, P2 top edge, P3 left edge, P4 right edge. With 3–4 players
+   the 6" corner squares are shared ground: long-edge zones are trimmed to start 6" in from the corners, short-edge zones run the
+   middle 18". Still 3 Prizes on the centre line at 12/18/24". Alternation runs in seat order from the initiative player. Phase
+   ends when every player passes in a row. Initiative tie among several players → the first tied player after last turn's holder in
+   seat order. KO points go to the attacking/active player. Last squad standing wins immediately.*
+2. **Base sizes.** Rules use meeples or minis and only say "measure edge to edge". *Sim: Scrapper 25 mm (≈1") base, Brute and BB 32 mm
+   (≈1.25").*
+3. **Prize Token size.** Not given. *Sim: 1" diameter.*
+4. **How much Clutter, and where.** Rules: "objects on the table count as Clutter", each ≥1" across. No count, spacing or keep-out
+   rules, and nothing says deployment zones must stay clear. *Sim's "Shuffle the table" (house choices): 8/10/12 pieces for 2/3/4
+   players (at 4 players objects are drawn at 95% size so they fit around four zones; if a drawn object can't fit legally a smaller
+   one is swapped in); none inside a deployment zone; at least 1.5" gap between pieces (so a 1" base fits through);
+   at least 1.5" from prize tokens; fully on the table. Seeded so a layout can be replayed.*
+5. **Clutter height.** Taller than 1" blocks movement and LoS; lower can be climbed. Real objects vary. *Sim tags each object: tall
+   (pint, bottle standing, shaker, candle, bowl) or low (coaster, ashtray, darts, cards).* The spilt-drink puddle, towel and ring stains
+   are decoration only, not Clutter.
+6. **Prize placement "at least 6" apart / at least 12" from each table edge".** If "each table edge" includes the short side edges on a
+   36" table, the only legal spots are 12", 18", 24". *Sim always uses 12/18/24 (legal under either reading).*
+7. **"Spend 4 points".** Reads as exactly 4. *Sim offers the three 4-point combos only.*
+
+## Wording that could be read two ways
+8. **Bloodied threshold for odd Blood on a BB** ("half or below"): Maggie/Lenny/Vince 5 → 2.5. Brute 7 → "3 or fewer" suggests round
+   down. *Sim: Bloodied at floor(max/2) or less (5 → 2, 7 → 3).*
+9. **BB "double-sided" card.** The site publishes one face per BB; Bloodied versions only appear as "Bloodied:" clauses (mostly on the
+   Desperate Act). *Sim's flipped side shows the same card with the Bloodied clauses/costs emphasised.*
+10. **Attack die above Skill** — rules define =Skill crit, 2..Skill hit, nat 1 miss; a roll above Skill being a miss is implied, not
+    stated. *Sim: miss.* Same for defence above Def.
+11. **Crit Block vs one Hit**: "stops 2 damage" — if only 1 Hit is left it stops just that 1 (can't block more than dealt).
+12. **Cheap Shot "one above" Skill** makes Skill+1 a Crit even though Skill+1 would otherwise miss. *Sim: counts as Crit.*
+13. **Movement measurement.** "All distances measured edge to edge" — for a move, the sim measures how far the base's centre travels
+    (same thing as any point on the base). Range rings are drawn on that basis.
+14. **Leg It area.** Two moves "any direction" ⇒ reachable area is a circle of 2×Speed; the sim shows both rings but doesn't force a
+    turn point.
+15. **Bid ties when nobody held initiative before** (Turn 2 always has a holder, so fine for 2p) — only matters in 3–4p (see 1).
+16. **Healed BB**: card flips "permanently" when Bloodied; *sim keeps it flipped even if healed above half.*
+17. **Player count 3–4 in general** — Dyl says the game supports 2–4, but nothing on the live site covers it (checked FullRules,
+    SetupGuide, QuickRef, both ref-card pages and the Tracker page). Everything 3–4p in the sim is a placeholder until the rules say.
+18. **Order Phase draw at Turn 1.** The opening hand is 5, and the Turn 1 Order Phase also draws 1 per model, so a 5-model crew starts
+    Turn 1 holding 10 (limit 7 only bites in the End Phase). Reads as intended, but worth confirming.
+19. **Prize claim by a model touching two tokens / contested between 3+ players** — "both players" wording; *sim: contested if more
+    than one side has an unengaged model in range.*
+
+## Card art (cards.pdf) vs current rules — added with the real-card build
+Full table: `notes/card-copy-diff.md`. The sim always shows the RULES text (FullRules v9.2); the PDF is used only for artwork.
+20. **8 of 33 Gear cards have no art on the PDF**: Knuckle Down, Hold the Line, Last Stand, Cheap Shot, Closing Time, The Bouncer, Daily Special, Cut Off. They render in the same frame with an "art to come" panel.
+21. **PDF types disagree with the rules on 5 cards**: Broken Bottle and Rally the Crew (PDF Order, rules Free); Duck!, He Started It!, Trash Can Lid (PDF Order, rules Reaction). Sim follows the rules.
+22. **Bar Tab: PDF says the target loses 2 blood, rules say 3.** Sim uses 3. Other effect differences: Dart (PDF: defender rolls 1 defence die; rules: ignores cover + no bonus defence dice, incl. Thick-Skinned), Ashtray (PDF: enemies only; rules: every other model), He Started It! (PDF reads as the target rolling; rules: a friendly model within 6"), Bar Stool (PDF Brute or Bruiser; rules Brute only unless your BB is a Bruiser), Greasy Floor (PDF mentions "Rush", which is not in the rules), Right Shoe PDF text is a copy of Left Shoe's.
+23. **Print counts on the PDF (3 per Common, 2 per Uncommon/Rare) differ from deck counts** (Cue Ball, Bar Tray, Get Him Lads, shoes, Whoops ×2; Last Orders ×1). Sim uses the rules counts (72-card deck).
+24. **BBRefCard vs FullRules**: Mother Malone's signature differs only by parentheses around "(Free Fist Fights — no Gang Up.)". No rules difference.

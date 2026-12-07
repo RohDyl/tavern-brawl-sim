@@ -1,0 +1,24 @@
+node_modules
+dist
+app/dist
+app/node_modules
+.DS_Store
+*.log
+.vite
+app/.vite
+**/__pycache__/
+*.pyc
+.env
+.env.*
+
+# --- local-only material that is NOT part of the web sim ---
+ref/
+shots/
+results/
+mods/
+*.py
+RULES_QUESTIONS.md
+ASSUMPTIONS.md
+FINDINGS.md
+MULTIPLAYER_*.md
+rules_v9.1_extracted.txt

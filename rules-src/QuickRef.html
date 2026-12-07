@@ -1,0 +1,436 @@
+
+<html data-type="html" data-identifier="e8d2f4a1-5b3c-4e6f-9a7b-2c1d0e9f8a7b" data-title="Tavern Brawl — Core Quick Reference v9.2" data-version="5" width="1200" height="1000"><head><title>Tavern Brawl — Core Quick Reference v9.2</title></head><body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#C4820A;background-image:radial-gradient(ellipse at 15% 25%,rgba(180,60,140,.2) 0%,transparent 45%),radial-gradient(ellipse at 85% 75%,rgba(0,180,160,.15) 0%,transparent 45%);font-family:'Nunito',sans-serif;font-size:13px;padding-bottom:32px;}
+.doc-header{background:#111;border-bottom:5px solid #FFD700;padding:10px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;box-shadow:0 3px 0 #000;}
+.doc-title{font-family:'Bangers',cursive;font-size:26px;color:#FFD700;letter-spacing:.1em;text-shadow:2px 2px 0 #FF4F8B;}
+.doc-sub{font-family:'Bangers',cursive;font-size:12px;color:#00C8B4;letter-spacing:.15em;}
+.print-btn{font-family:'Bangers',cursive;font-size:14px;padding:6px 16px;background:#00C8B4;border:2px solid #111;border-radius:6px;cursor:pointer;box-shadow:2px 2px 0 #111;letter-spacing:.08em;}
+.print-btn:active{transform:scale(.97);}
+.doc{max-width:1140px;margin:0 auto;padding:16px 20px;}
+.sec{background:#FFF8E0;border:3px solid #111;border-radius:10px;overflow:hidden;box-shadow:4px 4px 0 #111;margin-bottom:14px;}
+.sec-head{padding:6px 14px;display:flex;align-items:center;gap:8px;border-bottom:3px solid #111;}
+.sec-head h2{font-family:'Bangers',cursive;font-size:17px;letter-spacing:.08em;color:#111;}
+.sec-body{padding:12px 14px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.box{background:#fff;border:2px solid #111;border-radius:7px;padding:9px 11px;box-shadow:2px 2px 0 #111;}
+.box-head{font-family:'Bangers',cursive;font-size:13px;letter-spacing:.07em;margin-bottom:5px;}
+.box p,.box li{font-size:12px;font-weight:700;color:#333;line-height:1.4;margin-bottom:3px;}
+.box p:last-child,.box li:last-child{margin-bottom:0;}
+.box-dark{background:#1a0a00;border-color:#FFD700;box-shadow:2px 2px 0 #FFD700;}
+.box-dark .box-head{color:#FFD700;}
+.box-dark p{color:#e8d090;}
+.box-dark strong{color:#FFD700;}
+.box-gold{background:#FFD700;border-color:#111;}
+.box-gold .box-head{color:#111;}
+ul{padding-left:16px;}
+li::marker{color:#FF4F8B;}
+.tb-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead tr{background:#111;}
+thead th{font-family:'Bangers',cursive;font-size:12px;letter-spacing:.08em;color:#FFD700;padding:6px 10px;text-align:left;}
+tbody tr{border-bottom:1px solid #ddd;}
+tbody tr:nth-child(even){background:rgba(255,255,255,.5);}
+tbody tr:hover{background:#FFD70020;}
+td{padding:5px 10px;color:#111;font-weight:700;font-size:12px;vertical-align:top;}
+.phase{background:#fff;border:2px solid #111;border-radius:7px;overflow:hidden;box-shadow:2px 2px 0 #111;}
+.phase-h{padding:5px 12px;border-bottom:2px solid #111;font-family:'Bangers',cursive;font-size:14px;letter-spacing:.08em;color:#111;}
+.phase-b{padding:8px 12px;}
+.phase-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:4px;font-size:12px;font-weight:700;color:#333;line-height:1.3;}
+.phase-row:last-child{margin-bottom:0;}
+.p-dot{width:6px;height:6px;border-radius:50%;background:#FF4F8B;border:1.5px solid #111;margin-top:4px;flex-shrink:0;}
+.action{background:#fff;border:2px solid #111;border-radius:7px;padding:8px 10px;box-shadow:2px 2px 0 #111;}
+.action-name{font-family:'Bangers',cursive;font-size:13px;letter-spacing:.06em;color:#111;margin-bottom:3px;}
+.action-desc{font-size:11px;font-weight:700;color:#333;line-height:1.35;}
+.action-note{font-size:10px;font-style:italic;color:#888;margin-top:2px;}
+.tag{display:inline-block;font-family:'Bangers',cursive;font-size:9px;letter-spacing:.06em;padding:1px 6px;border-radius:8px;border:1.5px solid #111;}
+.to{background:#8BC34A;color:#111;}
+.tr{background:#FF4F8B;color:#fff;}
+.tf{background:#00C8B4;color:#111;}
+.ta{background:#FFD700;color:#111;}
+.ts{background:#9B50E0;color:#fff;}
+.am{display:inline-block;font-family:'Bangers',cursive;font-size:8px;padding:0 5px;border-radius:8px;background:#00C8B4;color:#111;border:1px solid #111;margin-left:4px;vertical-align:middle;}
+.new{display:inline-block;font-family:'Bangers',cursive;font-size:8px;padding:0 5px;border-radius:8px;background:#FFD700;color:#111;border:1px solid #111;margin-left:4px;vertical-align:middle;}
+.da{background:#fff;border:2px solid #111;border-left:6px solid #FF4F8B;border-radius:7px;padding:7px 10px;box-shadow:2px 2px 0 #111;}
+.da-name{font-family:'Bangers',cursive;font-size:13px;color:#FF4F8B;margin-bottom:4px;}
+.da-row{font-size:11px;font-weight:700;color:#333;line-height:1.35;margin-bottom:2px;}
+.da-row:last-child{margin-bottom:0;}
+.da-b{color:#FF4F8B;}
+.sp{background:#fff;border:2px solid #111;border-left:6px solid #9B50E0;border-radius:7px;padding:7px 10px;box-shadow:2px 2px 0 #111;}
+.sp-name{font-family:'Bangers',cursive;font-size:13px;color:#9B50E0;margin-bottom:2px;letter-spacing:.04em;}
+.sp-timing{font-size:10px;font-style:italic;color:#888;margin-bottom:3px;font-weight:700;}
+.sp-text{font-size:11px;font-weight:700;color:#333;line-height:1.35;}
+.sc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.sc{background:#fff;border:2px solid #111;border-radius:7px;padding:8px;text-align:center;box-shadow:2px 2px 0 #111;}
+.sc:nth-child(1){background:#FFD700;}
+.sc:nth-child(2){background:#00C8B4;}
+.sc:nth-child(3){background:#9B50E0;}
+.sc:nth-child(4){background:#FF4F8B;}
+.sc:nth-child(5){background:#8BC34A;}
+.sc-pts{font-family:'Bangers',cursive;font-size:26px;color:#111;line-height:1;}
+.sc-lbl{font-size:10px;font-weight:900;color:#111;}
+.ruling-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.ruling{background:#fff;border:2px solid #111;border-radius:6px;padding:6px 9px;font-size:11px;font-weight:700;color:#333;box-shadow:2px 2px 0 #111;line-height:1.35;}
+.ruling strong{color:#111;display:block;font-family:'Bangers',cursive;font-size:12px;letter-spacing:.05em;margin-bottom:2px;}
+.ruling-new{border-left:5px solid #00C8B4;}
+.ruling-new strong{color:#00897B;}
+.callout{padding:6px 10px;border:2px solid #111;border-radius:6px;font-size:11px;font-weight:700;}
+@media print{
+  body{background:#fff;padding:0;}
+  .doc-header{position:static;}
+  .print-btn{display:none;}
+  .sec{box-shadow:none;border:1px solid #333;break-inside:avoid;}
+  .box,.phase,.action,.da,.sp{box-shadow:none;border:1px solid #333;}
+}
+</style>
+
+<div class="doc-header">
+  <div><div class="doc-title">🍺 TAVERN BRAWL</div><div class="doc-sub">Core Quick Reference — v9.2</div></div>
+  <button class="print-btn" id="printBtn">🖨 Print</button>
+</div>
+
+<div class="doc">
+
+  <div class="g3">
+    <div class="sec">
+      <div class="sec-head" style="background:#FFD700;"><h2>🍻 Build Your Squad</h2></div>
+      <div class="sec-body">
+        <div class="tb-wrap" style="margin-bottom:8px;">
+          <table><thead><tr><th>Model</th><th>Cost</th><th>Skill</th><th>Blood</th><th>Spd</th><th>Atk</th><th>Def</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Big Bozza</strong></td><td>Free</td><td colspan="5" style="text-align:center;">See card</td></tr>
+            <tr><td><strong>Scrapper</strong></td><td>1 pt</td><td>10</td><td>4</td><td>4"</td><td>2</td><td>10/14</td></tr>
+            <tr><td><strong>Brute</strong></td><td>2 pts</td><td>14</td><td>7</td><td>3"</td><td>3</td><td>6/10</td></tr>
+          </tbody></table>
+        </div>
+        <p style="font-size:12px;font-weight:700;color:#555;">Spend 4 pts on crew. Exactly 1 BB. <strong>Atk</strong> is Fist Fight dice (the old bonus die is already in it). Ranged cards roll only what's printed. Bloodied: Scrapper ≤2 · Brute ≤3 · BB half or below.</p>
+        <div class="callout" style="margin-top:8px;background:#1a0a00;color:#e8d090;border-color:#FFD700;"><strong style="color:#FFD700;">Brute — Heavy Hitter:</strong> 2 Order Tokens, activate twice. A Command Token may still activate it a third time. <strong style="color:#FFD700;">Thick-Skinned:</strong> +1 defence die vs any attack that lands at least one die (stacks; Dart stops it).</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-head" style="background:#00C8B4;"><h2>⚡ Setup</h2></div>
+      <div class="sec-body">
+        <div class="phase-row"><div class="p-dot"></div><div><strong>Table:</strong> about <strong>36" × 30"</strong>. 30–36" deep plays well; avoid deeper than 36".</div></div>
+        <div class="phase-row"><div class="p-dot"></div><div>Each player takes an edge. Deploy within <strong>6"</strong> of your edge (your deployment zone).</div></div>
+        <div class="phase-row"><div class="p-dot"></div><div>Place <strong>3 Prize Tokens</strong> on the centre line — 6" apart, and <strong>6" from each deployment zone</strong> (12" from each edge).</div></div>
+        <div class="phase-row"><div class="p-dot"></div><div>Shuffle Gear deck. Each player draws an opening hand of <strong>5 cards</strong>.</div></div>
+        <div class="phase-row"><div class="p-dot"></div><div>Both roll d20. Highest wins Turn 1 initiative. Reroll ties.</div></div>
+        <div class="phase-row"><div class="p-dot"></div><div>Alternate placing models. Initiative player places first.</div></div>
+        <div class="callout" style="margin-top:8px;background:#FFD700;">🍺 <strong>The table is the terrain.</strong> All objects = <strong>Clutter</strong> (Scavenge) and <strong>Cover</strong> (+4 Def).</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-head" style="background:#FF4F8B;"><h2 style="color:#fff;">🧠 Core Concepts</h2></div>
+      <div class="sec-body" style="display:flex;flex-direction:column;gap:7px;">
+        <div class="box"><div class="box-head">👊 Engaged</div><p>Within <strong>1"</strong> of an enemy, base edge to base edge. All distances work the same way. You must be engaged to Fist Fight.</p></div>
+        <div class="box"><div class="box-head">👁 Line of Sight</div><p>Straight line attacker → target. Blocked by models &amp; terrain taller than the model.</p></div>
+        <div class="box"><div class="box-head">🛡 Cover</div><p>Within <strong>1" of Clutter between you and the attacker</strong>. <strong>+4 Defence</strong>. Fist Fights and ranged. Same object can be Scavenged.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head" style="background:#9B50E0;"><h2 style="color:#fff;">🔄 Turn Structure — 4 turns or until one squad is fully KO'd</h2></div>
+    <div class="sec-body">
+      <div class="g3">
+        <div class="phase">
+          <div class="phase-h" style="background:#FF4F8B;color:#fff;">1 — Order Phase</div>
+          <div class="phase-b">
+            <div class="phase-row"><div class="p-dot"></div><div>Clear spent Order Tokens beside models.</div></div>
+            <div class="phase-row"><div class="p-dot"></div><div>Gain <strong>1 Order Token</strong> per model (<strong>Brutes: 2</strong>). Each model spends only its own — a Brute up to two.</div></div>
+            <div class="phase-row"><div class="p-dot"></div><div>Place a <strong>Command Token</strong> beside your BB (if alive). Separate from Order Tokens.</div></div>
+            <div class="phase-row"><div class="p-dot"></div><div>Draw <strong>1 Gear card per model</strong> on the table. Deck out → reshuffle discard.</div></div>
+            <div class="phase-row"><div class="p-dot"></div><div><strong>Bid initiative (T2+):</strong> each player may bid 1 card or nothing. Tips rank 10c &lt; 20c &lt; 50c &lt; R1 &lt; R2. Highest wins; one bid wins. No bids = holder keeps. Tie = whoever didn't have it last turn. Discard the bids.</div></div>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-h" style="background:#00C8B4;">2 — Action Phase</div>
+          <div class="phase-b">
+            <div class="phase-row"><div class="p-dot"></div><div>Initiative player chooses who activates first, then <strong>alternate</strong>.</div></div>
+            <div class="phase-row"><div class="p-dot"></div><div><strong>1 Order Token = one activation.</strong> Place the spent token beside the model. A Brute may be picked twice.</div></div>
+            <div class="phase-row"><div class="p-dot"></div><div>Sequence: choose option → move → Action. One buff/Free during the move or Action. Then Scavenge if touching Clutter.</div></div>
+            <div class="phase-row"><div class="p-dot"></div><div><strong>Command Token:</strong> spending it is your slot in the alternation, even if you still have Order Tokens. Any friendly model, even one already activated (1 Command Token per model unless the Colonel). Lost if BB KO'd. No activation cap.</div></div>
+            <div class="phase-row"><div class="p-dot"></div><div><strong>Pass</strong> when out of tokens or by choice. Phase ends when both pass.</div></div>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-h" style="background:#FFD700;">3 — End Phase</div>
+          <div class="phase-b">
+            <div class="phase-row"><div class="p-dot"></div><div><strong>1.</strong> Unengaged model within 1" claims a Prize: <strong>+3 pts</strong>. One model may claim more than one. All claims at once. <strong>Contested</strong> (both sides have an unengaged model within 1") = nobody claims it.</div></div>
+            <div class="phase-row"><div class="p-dot"></div><div><strong>2.</strong> Turn 4 ends the game — score it. A wipe-out wins immediately at any time.</div></div>
+            <div class="phase-row"><div class="p-dot"></div><div><strong>3.</strong> Discard down to <strong>7 cards</strong>.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2" style="gap:14px;">
+    <div class="sec">
+      <div class="sec-head" style="background:#8BC34A;"><h2>⚔️ Actions</h2></div>
+      <div class="sec-body">
+        <div class="callout" style="background:#1a0a00;color:#e8d090;margin-bottom:8px;border-color:#FFD700;">⚡ <strong style="color:#FFD700;">You always MOVE (up to Speed) + take ONE Action + may play ONE buff/Free.</strong> The move and the action are separate — you can move AND act.</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="action">
+            <div class="action-name">⚔️ Move &amp; Act <span style="font-size:9px;color:#888;font-style:italic;font-family:Nunito;">(default)</span></div>
+            <div class="action-desc">Move up to Speed, then <strong>Fist Fight</strong> an engaged enemy <strong>OR play 1 Order card</strong> (ranged, heal, etc.).</div>
+            <div class="action-note">⚠️ Provokes Retaliation when moving while engaged.</div>
+          </div>
+          <div class="action">
+            <div class="action-name">🥊 Stand Your Ground</div>
+            <div class="action-desc">No movement → Fist Fight. <strong>Scrapper: +1 attack die. Brute: +1 defence die</strong> until that Brute's next activation starts.</div>
+          </div>
+          <div class="action">
+            <div class="action-name">💨 Leg It</div>
+            <div class="action-desc">Move up to Speed twice (any directions). <strong>No Action</strong> — you may still play a buff and Desperate Acts.</div>
+            <div class="action-note">⚠️ Provokes Retaliation on each move that leaves 1".</div>
+          </div>
+          <div class="action">
+            <div class="action-name">🚶 Shove Through</div>
+            <div class="action-desc">Move up to Speed in a straight line. Path can't cross a model or terrain taller than 1". <strong>No Action — this is the whole activation.</strong></div>
+            <div class="action-note">✦ No Retaliation, even if you started engaged.</div>
+          </div>
+          <div class="action" style="border-left:5px solid #00C8B4;">
+            <div class="action-name">🎴 Scavenge <span style="font-size:10px;color:#00897B;font-style:italic;font-family:Nunito;">— Free Action</span></div>
+            <div class="action-desc"><strong>Each model</strong> once per turn, if touching Clutter: draw <strong>2 cards, keep 1</strong>. Does NOT use your Action.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-head" style="background:#FF4F8B;"><h2 style="color:#fff;">🥊 Combat</h2></div>
+      <div class="sec-body">
+        <div class="callout" style="background:#1a0a00;color:#e8d090;margin-bottom:8px;border-color:#FFD700;">Every die: <strong style="color:#FFD700;">exactly the value = CRIT</strong> · <strong style="color:#FFD700;">natural 1 = auto-fail</strong> — on both attack &amp; defence.</div>
+        <div class="g2" style="margin-bottom:8px;">
+          <div>
+            <div class="box" style="margin-bottom:6px;">
+              <div class="box-head">① Attack (must be engaged)</div>
+              <p><strong>≤ Skill</strong> = Hit (1 dmg)</p>
+              <p><strong>= Skill</strong> = CRIT (2 dmg, needs Crit Block)</p>
+              <p><strong>Nat 1</strong> = miss</p>
+            </div>
+            <div class="box">
+              <div class="box-head">② Defence</div>
+              <p>Roll <strong>1 die per landed attack die</strong> + any bonus dice.</p>
+              <p><strong>≤ Def</strong> = Block (stops 1 Hit)</p>
+              <p><strong>= Def</strong> = CRIT BLOCK (stops 2 / cancels a Crit)</p>
+              <p><strong>Nat 1</strong> = fail</p>
+            </div>
+          </div>
+          <div>
+            <div class="box" style="margin-bottom:6px;">
+              <div class="box-head">③ Resolve</div>
+              <p>Crit Block cancels a Crit (or 2 Hits). Normal Block can't touch a Crit. <strong>Net dmg = total unblocked.</strong></p>
+            </div>
+            <div class="box" style="margin-bottom:6px;background:#FFF3C4;">
+              <div class="box-head">🎯 Example</div>
+              <p>Brute rolls 14,9,1 → Crit + Hit. Scrapper (Def 10) rolls 2 dice: 10,6 → Crit Block + Block = <strong>0 dmg!</strong></p>
+            </div>
+            <div class="tb-wrap">
+              <table><thead><tr><th>Def</th><th>Open</th><th>Cover</th></tr></thead>
+              <tbody>
+                <tr><td>Scrapper / most BB</td><td>10</td><td>14</td></tr>
+                <tr><td>Brute / Bruiser BB</td><td>6</td><td>10</td></tr>
+              </tbody></table>
+            </div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="box"><div class="box-head">👥 Gang Up</div><p>Scrappers +1 atk die per friendly Scrapper within 4" (max +2). <strong>Primary Fist Fight only</strong> — not free/reaction FFs.</p></div>
+          <div class="box"><div class="box-head">⚔️ Retaliation</div><p>Start within 1" and the move leaves 1", or a ranged card while engaged → each engaged enemy free-Fist-Fights first. Provoker KO'd = action cancelled. No Gang Up. No chaining.</p></div>
+        </div>
+        <div class="callout" style="margin-top:8px;background:#FFD700;"><strong>Defensive Reactions</strong> (Pocket Sand, Trash Can Lid, Dig In, Whoops!) after the attack roll, before defence dice. <strong>Defender picks</strong> the Pocket Sand die. <strong>Ranged cards</strong> roll only the dice printed. Can't shoot who you're engaged with. Shooting elsewhere provokes Retaliation.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2" style="gap:14px;">
+    <div class="sec">
+      <div class="sec-head" style="background:#FF4F8B;"><h2 style="color:#fff;">🩸 Blood &amp; Bloodied</h2></div>
+      <div class="sec-body">
+        <div class="g2">
+          <div class="box">
+            <div class="box-head">Losing vs Spending</div>
+            <p><strong>Losing</strong> — from attacks/cards.</p>
+            <p><strong>Spending</strong> — using a Desperate Act.</p>
+            <p>Both reduce count. At 0 → KO'd, removed.</p>
+          </div>
+          <div class="box">
+            <div class="box-head">🔥 Bloodied = Unlock</div>
+            <p>Scrapper ≤2 · Brute ≤3 · BB half or below (flip card).</p>
+            <p>When Bloodied: DAs use <strong>enhanced</strong> version &amp; you may do <strong>2 DAs</strong> per activation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-head" style="background:#00C8B4;"><h2>🎴 Card Types &amp; Economy</h2></div>
+      <div class="sec-body">
+        <div class="g3" style="margin-bottom:8px;">
+          <div class="box"><div class="box-head"><span class="tag to">Order</span></div><p>Your <strong>Action</strong>. One per activation.</p></div>
+          <div class="box"><div class="box-head"><span class="tag tr">Reaction</span></div><p>The trigger on the card, or a declared action. Non-active player reacts first. Cut Off may answer any card, including Cut Off.</p></div>
+          <div class="box"><div class="box-head"><span class="tag tf">Free/Buff</span></div><p>One per activation, layered on top of your Action.</p></div>
+        </div>
+        <div class="callout" style="background:#FF4F8B;color:#fff;margin-bottom:8px;">⚠️ <strong>Buff cap:</strong> only 1 buff/Free card per activation. A <strong>Desperate Act may stack</strong> on top (Hail-Mary lane).</div>
+        <div class="tb-wrap" style="margin-bottom:6px;">
+          <table><thead><tr><th>Card income</th><th>Amount</th></tr></thead>
+          <tbody>
+            <tr><td>Opening hand</td><td>5 (flat)</td></tr>
+            <tr><td>Each Order Phase</td><td>1 per model on table</td></tr>
+            <tr><td>Scavenge (each model, once/turn)</td><td>2, keep 1</td></tr>
+            <tr><td>Hand limit</td><td>7 (may hold more until the End Phase)</td></tr>
+          </tbody></table>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:#333;"><span style="color:#8a6020;">Common 37</span> · <span style="color:#6060a0;">Uncommon 21</span> · <span style="color:#c07000;">Rare 8</span> · <span style="color:#9B50E0;">Special 6</span> · <strong>Total 72</strong>. Deck out → reshuffle discard.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head" style="background:#00C8B4;"><h2>💪 Buff &amp; Free Cards — one per activation, layered on your Action</h2></div>
+    <div class="sec-body">
+      <div class="g4">
+        <div class="action"><div class="action-name">Broken Bottle</div><div class="action-desc">+1 attack die to a FF. 👊 Bruiser: Scrappers add 2 dice instead.</div></div>
+        <div class="action"><div class="action-name">Knuckle Down</div><div class="action-desc">+1 attack die next FF. <strong>Brute: +2.</strong></div></div>
+        <div class="action"><div class="action-name">Cheap Shot</div><div class="action-desc">Next FF crits on Skill, one below, OR one above. 🃏 on a Crit, target loses 1 extra blood.</div></div>
+        <div class="action"><div class="action-name">Closing Time</div><div class="action-desc">One model +1 atk &amp; +1 def die. 🤜 up to 2 models.</div></div>
+        <div class="action"><div class="action-name">Hold the Line</div><div class="action-desc">Your activation: one friendly model +2 def dice vs its next attack (or until End Phase). 👊 Crits vs it deal 1, not 2.</div></div>
+        <div class="action"><div class="action-name">Get Him Lads</div><div class="action-desc">All your Scrappers +1 atk die (FFs). 🤜 also +1 def die.</div></div>
+        <div class="action"><div class="action-name">Bar Tray</div><div class="action-desc">Your activation: one model +1 def die vs its next attack (or until End Phase). 🤜 up to 2 models.</div></div>
+        <div class="action"><div class="action-name">Lucky Shoe</div><div class="action-desc">Reroll one of your dice this activation. 🃏 reroll up to 2.</div></div>
+        <div class="action"><div class="action-name">Left / Right Shoe</div><div class="action-desc">Move 2" no Retaliation. Both = 8". 🍺 Left: draw 1.</div></div>
+        <div class="action"><div class="action-name">Second Wind</div><div class="action-desc">Draw 2 cards. 🍺 draw 3.</div></div>
+        <div class="action"><div class="action-name">Rally the Crew</div><div class="action-desc">Friendly within 2" (may be this model) regains 2 blood. 🤜 4"/restore 3.</div></div>
+        <div class="action" style="border-left:5px solid #FFD700;"><div class="action-name">Last Stand</div><div class="action-desc">Any friendly: next KO keeps 1 blood. Once/game/model. Owner picks if another save would also fire.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head" style="background:#9B50E0;"><h2 style="color:#fff;">⭐ Special Cards — timing on card overrides normal rules. No archetype bonuses.</h2></div>
+    <div class="sec-body">
+      <div class="g3">
+        <div class="sp">
+          <div class="sp-name">🚪 The Bouncer <span style="font-size:10px;color:#888;font-family:Nunito;font-style:italic;font-weight:700;">×2</span></div>
+          <div class="sp-timing">Before any model activates. If both play one, initiative goes first.</div>
+          <div class="sp-text">Target opponent loses <strong>1 Order Token</strong> this turn. No effect if they have none.</div>
+        </div>
+        <div class="sp">
+          <div class="sp-name">🍽️ Daily Special <span style="font-size:10px;color:#888;font-family:Nunito;font-style:italic;font-weight:700;">×2</span></div>
+          <div class="sp-timing">Any time it is your turn to activate.</div>
+          <div class="sp-text">Gain <strong>1 Order Token</strong> now. May activate <strong>any friendly model</strong> — even one already activated.</div>
+        </div>
+        <div class="sp">
+          <div class="sp-name">✂️ Cut Off <span style="font-size:10px;color:#888;font-family:Nunito;font-style:italic;font-weight:700;">×2</span></div>
+          <div class="sp-timing">When any player plays any Gear card, incl. another Cut Off.</div>
+          <div class="sp-text">That card is <strong>cancelled &amp; discarded</strong>. Costs already paid still apply. Chains until no further Cut Offs.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+      <div class="sec-head" style="background:#FF4F8B;"><h2 style="color:#fff;">💥 Desperate Acts — Move · Hit · Block</h2></div>
+    <div class="sec-body">
+      <div class="callout" style="background:#1a0a00;color:#e8d090;border-color:#FFD700;margin-bottom:8px;">Paid in <strong style="color:#FFD700;">blood</strong> · min 1 · <strong style="color:#FFD700;">never drops you below 1 blood</strong> · 1 per activation (<strong style="color:#FFD700;">2 if Bloodied</strong>) · sit outside your Action — may stack on a buff card.</div>
+      <div class="g3">
+        <div class="da">
+          <div class="da-name">🏃 Get Out of My Way</div>
+          <div class="da-row"><strong>1 blood</strong> <span class="tag tr">React.</span> Move up to <strong>3"</strong>. No Retaliation. <strong>Any activation, yours or theirs.</strong></div>
+          <div class="da-row da-b">🩸 Bloodied: move <strong>5"</strong>, ignore models (end unoccupied).</div>
+        </div>
+        <div class="da">
+          <div class="da-name">👊 Come On Then!</div>
+          <div class="da-row"><strong>1 blood</strong> <span class="tag tf">Free</span> Next FF this activation: <strong>+2 attack dice</strong>.</div>
+          <div class="da-row da-b">🩸 Bloodied: also crit on Skill or 1 below, ignore cover.</div>
+        </div>
+        <div class="da">
+          <div class="da-name">🛡 Dig In</div>
+          <div class="da-row"><strong>1 blood</strong> <span class="tag tr">React.</span> After the attack roll, before defence: <strong>+2 defence dice</strong>.</div>
+          <div class="da-row da-b">🩸 Bloodied: roll <strong>+3 defence dice</strong> instead.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2" style="gap:14px;">
+    <div class="sec">
+      <div class="sec-head" style="background:#FFD700;"><h2>🏆 Scoring &amp; Winning</h2></div>
+      <div class="sec-body">
+        <div class="sc-grid" style="margin-bottom:8px;">
+          <div class="sc"><div class="sc-pts">3</div><div class="sc-lbl">Prize Token</div></div>
+          <div class="sc"><div class="sc-pts">3</div><div class="sc-lbl">BB KO'd</div></div>
+          <div class="sc"><div class="sc-pts">2</div><div class="sc-lbl">Brute KO'd</div></div>
+          <div class="sc"><div class="sc-pts">1</div><div class="sc-lbl">Scrapper KO'd</div></div>
+          <div class="sc"><div class="sc-pts" style="font-size:16px;padding-top:5px;">Opp<br>scores</div><div class="sc-lbl">Self-KO</div></div>
+        </div>
+        <div class="g2">
+          <div class="box"><div class="box-head">⚡ Immediate Win</div><p>All enemy models KO'd at any point.</p></div>
+          <div class="box"><div class="box-head">After 4 Turns</div><p>Most points wins. Tiebreak: BB alive → most BB blood → draw. Both squads KO'd together: no instant win, score then tiebreak.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-head" style="background:#9B50E0;"><h2 style="color:#fff;">📌 Key Rulings</h2></div>
+      <div class="sec-body">
+        <div class="ruling-grid">
+          <div class="ruling ruling-new"><strong>Move &amp; Action</strong>You always move AND take one Action. FF and Order card share the slot.</div>
+          <div class="ruling ruling-new"><strong>Crit vs Crit</strong>A Crit Block cancels a Crit attack (or two Hits).</div>
+          <div class="ruling ruling-new"><strong>Natural 1</strong>Auto-fail on attack AND defence dice.</div>
+          <div class="ruling ruling-new"><strong>Defence scaling</strong>Roll 1 defence die per landed attack die, plus bonuses.</div>
+          <div class="ruling ruling-new"><strong>Atk dice</strong>Fist Fight dice already include the old bonus die. Ranged cards roll only what's printed.</div>
+          <div class="ruling ruling-new"><strong>On a hit</strong>At least 1 damage gets through defence.</div>
+          <div class="ruling ruling-new"><strong>Free Fist Fight</strong>Atk + passives only. No Gang Up, Stand Your Ground, buffs or Come On Then!.</div>
+          <div class="ruling ruling-new"><strong>Buff cap</strong>1 buff/Free per activation. A DA may stack on top.</div>
+          <div class="ruling ruling-new"><strong>Desperate Acts</strong>Never below 1 blood. Each model: 1 per activation (2 if Bloodied), including reactions in an enemy activation.</div>
+          <div class="ruling ruling-new"><strong>Ranged + engaged</strong>Can't shoot who you're engaged with; shooting elsewhere provokes Retaliation. Bar Tab is a ranged card.</div>
+          <div class="ruling ruling-new"><strong>Scavenge</strong>Each model, once per turn, touching Clutter. Not your Action.</div>
+          <div class="ruling ruling-new"><strong>Card economy</strong>Open 5 · draw 1/model · hand cap 7 at the End Phase · reshuffle an empty deck.</div>
+          <div class="ruling ruling-new"><strong>Heavy Hitter</strong>Brutes: 2 Order Tokens, two activations. Command Token can make a third. No cap.</div>
+          <div class="ruling ruling-new"><strong>Thick-Skinned</strong>+1 defence die when any attack die lands. Stacks. Dart stops it.</div>
+          <div class="ruling"><strong>Cover</strong>Within 1" of Clutter between you and the attacker. +4 Def. Melee and ranged.</div>
+          <div class="ruling"><strong>Shove Through</strong>The whole activation. No Action. No Retaliation even from a fight.</div>
+          <div class="ruling"><strong>Get Out of My Way</strong>Any activation, yours or your opponent's.</div>
+          <div class="ruling"><strong>Contested Prize</strong>Both sides unengaged within 1" — nobody claims it.</div>
+          <div class="ruling"><strong>Push</strong>Straight away. Stops at models, tall terrain, the edge. No Retaliation. Sal can't be pushed.</div>
+          <div class="ruling"><strong>Gang Up</strong>Primary Fist Fight only — not free/reaction FFs.</div>
+          <div class="ruling"><strong>Retaliation KO</strong>Provoker KO'd mid-chain → remaining retaliations cancel.</div>
+          <div class="ruling"><strong>Self-KO</strong>Opponent scores regardless of cause — but a DA can't self-KO.</div>
+          <div class="ruling"><strong>Both squads KO'd</strong>No instant win. Score, then tiebreak.</div>
+          <div class="ruling"><strong>Last Stand (card)</strong>Triggers on losing last blood, not on spending. Owner picks one save.</div>
+          <div class="ruling"><strong>Flying Drunk</strong>Must end in an unoccupied space. No Retaliation.</div>
+          <div class="ruling"><strong>Bessie</strong>Ignores movement penalties, including Greasy Floor. Teleport can't end within 3" of a Prize. Blood 8.</div>
+          <div class="ruling"><strong>Barry / McGee</strong>Free Fist Fight when an enemy moves within 1". Running Start replaces Barry's Move.</div>
+          <div class="ruling"><strong>McGee Headbutt</strong>No DAs (incl. reactions) until end of this turn.</div>
+          <div class="ruling"><strong>Ankle Biter</strong>No effect if target has 0 Order Tokens.</div>
+          <div class="ruling"><strong>Colonel</strong>Both Command Tokens may hit one model, on top of its Order Tokens. A Brute can reach four. Fall In works even if that model already activated. Calculated rerolls the Colonel's own die.</div>
+          <div class="ruling"><strong>Palmed Card</strong>One later friendly activation, even an Order card. Replaces that buff slot. Discard if unused.</div>
+          <div class="ruling"><strong>Maggie</strong>+1 die per 2 blood below 5, max +2. Frenzy: rage, buffs and Come On Then! on the first swing only.</div>
+          <div class="ruling"><strong>Lenny</strong>Blood 5. Draws 1 card at the start of each turn, no Clutter check.</div>
+          <div class="ruling"><strong>Tiny / Malone</strong>Free Fist Fight only if the attacker is engaged with that model. Malone's Scrappers use Skill 13 on every attack.</div>
+          <div class="ruling"><strong>Table Flip</strong>Enemies only.</div>
+          <div class="ruling"><strong>Ashtray splash</strong>On a hit (damage after defence): friend &amp; foe within 2" (3" Mob Boss). No roll.</div>
+          <div class="ruling"><strong>Bar Stool</strong>Brutes only. 👊 Bruiser BB: any squad model may play.</div>
+          <div class="ruling"><strong>Dart</strong>Ignores cover; no bonus defence dice, including Thick-Skinned.</div>
+          <div class="ruling"><strong>He Started It!</strong>1 die using that model's Skill. Attacker defends normally and can't React.</div>
+          <div class="ruling"><strong>Med Kit / Rally</strong>May target the model playing the card.</div>
+          <div class="ruling"><strong>Concurrent Triggers</strong>Initiative holder chooses resolution order.</div>
+          <div class="ruling"><strong>Special Actions</strong>No Order cost unless stated. No archetype bonuses ever. Full Order/Reaction list is in the rulebook.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded',function(){
+    document.getElementById('printBtn').addEventListener('click',function(){window.print();});
+  });
+</script>
+</body></html>

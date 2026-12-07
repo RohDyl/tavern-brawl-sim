@@ -1,0 +1,73 @@
+
+Tavern Brawl — Quick Setup Guide v9.2
+ 🍺 TAVERN BRAWL
+Quick Setup Guide — v9.2 · Start Playing in 5 Minutes
+ 🖨 Print
+ A spilled pint. A crowded pub. 4 turns to come out on top. Grab a crew, grab whatever's on the table, and be the last lot standing. This card gets you playing — keep the Core Quick Reference nearby for the details.
+ 1
+Build Your Crew
+Pick 1 Big Bozza (BB) — free — then spend 4 points on the rest.
+ | | Model | Cost | Skill | Blood | Spd | Atk | Def
+ | Big Bozza | Free | See card
+ | Scrapper | 1 pt | 10 | 4 | 4" | 2 | 10/14
+ | Brute | 2 pts | 14 | 7 | 3" | 3 | 6/10
+ Try: BB + 4 Scrappers · BB + 2 Brutes · BB + 1 Brute + 2 Scrappers. A Brute takes 2 Order Tokens and may activate twice. Thick-Skinned: +1 defence die when an attack lands at least one die.
+ 2
+Set the Scene
+Best table is about 36" × 30" (30–36" deep). Deeper than 36" and Turn 1 goes quiet. Mugs, coasters and phones become terrain — make Clutter at least 1" across.
+Each player takes an edge. Deploy later, within 6" of it. That strip is the deployment zone.
+Drop 3 Prize Tokens on the centre line — 6" apart, and 6" from each deployment zone.
+ 🍺 The table is the terrain. Every object = Clutter (Scavenge) and Cover (+4 Defence if you're within 1" of it and it's between you and the attacker — fists included).
+ 3
+Deal & Deploy
+Shuffle the Gear deck. Each player draws an opening hand of 5 cards.
+Both roll a d20 — highest wins Turn 1 initiative (reroll ties).
+Take turns placing models one at a time. Initiative player places first.
+ Set starting Blood tokens: Scrapper 4 · Brute 7 · BB see card.
+ 4
+Know Your Goal
+Game lasts 4 turns — or ends instantly if a whole squad is KO'd.
+Score points by claiming Prizes and knocking out enemies.
+Most points after Turn 4 wins. Protect your BB — lose it and you lose your Command Token & archetype bonuses!
+ 🔄 How a Turn Works — repeat 4 times
+ 1 · Order Phase
+Clear spent Order Tokens from beside models.
+Take 1 Order Token per model (Brutes: 2).
+Put a Command Token by your BB.
+Draw 1 card per model.
+Turn 2+: bid a card for initiative.
+ 2 · Action Phase
+Alternate activating models.
+Spend 1 Order Token → activate 1 model (a Brute twice) → park the token beside it → it Moves + Acts.
+Phase ends when both players pass.
+ 3 · End Phase
+Claim Prizes: unengaged model within 1" → +3 pts. If both sides are on it, nobody claims it.
+Turn 4: score the game. A wiped squad loses on the spot.
+Discard down to 7 cards.
+ ⚡ Your Activation — the heart of the game
+ When you activate a model, it does all of this:
+ MOVE up to Speed
+ +
+ ONE Action
+ +
+ ONE Buff / Free card
+ You always move AND take an Action — they're separate. Your ONE Action is a single choice from:
+ Fist Fight an engaged enemy (within 1"), or
+ Play 1 Order card (ranged attack, heal, etc.), or
+ Use your BB's Active ability.
+ You can't Fist Fight and play an Order card — pick one. But you may always layer one buff/Free card on top, and play Reactions & Desperate Acts when their moment comes. Each model touching Clutter may Scavenge once per turn (draw 2, keep 1). Shove Through is the whole activation: a straight move, no Action, and no Retaliation.
+ 🥊 Fist Fight in 3 Steps
+ ① Attack: roll your attack dice. Each die ≤ Skill = a Hit (1 dmg). Roll exactly Skill = a CRIT (2 dmg!). A natural 1 always misses.
+ ② Defence: defender rolls 1 die per Hit/Crit that landed (+ any bonus dice). Each ≤ Defence = blocks 1. Exactly Defence = CRIT BLOCK (blocks 2 / stops a Crit).
+ ③ Damage: whatever's left through = Blood lost. At 0 Blood → KO'd.
+ 💥 Good to Know
+ Bloodied (half Blood or below): your Desperate Acts get nastier and you can use two per activation.
+ Gang Up: Scrappers get +1 attack die per friendly Scrapper within 4" (max +2) on their main Fist Fight.
+ Cover (+4 Def, including in a Fist Fight) and positioning win fights — use the clutter.
+ Don't shoot someone you're engaged with — and moving away from a fight lets them swing first (Retaliation).
+ 🏆 SCORE
+ 3Claim a Prize
+ 3KO enemy BB
+ 2KO a Brute
+ 1KO a Scrapper
+ Most points after 4 turns wins. Wipe out the enemy squad anytime = instant win! Tie? Whose BB still stands, then whose BB has more blood, then it's a draw.

@@ -1,0 +1,138 @@
+Tavern Brawl — Big Bozza Cards v9.2
+ 🍺 TAVERN BRAWL — Big Bozza Cards
+ All 10 bosses · v9.2 · Signature timing in the gold bar · an Active is your Action
+ 🖨 Print
+👊 BRUISERS — Defence 6 / 10 in cover
+ Big Sal
+👊 Bruiser
+ Skill 14Blood 7Spd 3"Atk 2Def 6/10
+ PASSIVE
+Dead Weight
+Cannot be pushed or moved by any card effect.
+ ACTIVE — YOUR ACTION
+Table Flip
+Push all enemy models within 3" back 2". Each loses 1 blood token.
+ DESPERATE ACT — 2 BLOOD / BLOODIED: 1
+You're All Getting It
+Push all enemy models within 3" back 2" (Bloodied: 4"). Each loses 2 blood.
+ ✦ Last Warning · ReactionPlay when Sal takes damage. All attacks against Sal roll 1 fewer die this turn. Minimum 1.
+ Mad Maggie
+👊 Bruiser
+ Skill 12Blood 5Spd 3"Atk 2Def 6/10
+ PASSIVE
+The More It Hurts
+For every 2 blood below her max (5), Maggie rolls +1 attack die on Fist Fights. Maximum +2 bonus dice.
+ ACTIVE — YOUR ACTION
+Frenzy
+Make 2 Fist Fight attacks this activation. The More It Hurts, buff cards and Come On Then! apply to the first Fist Fight only. Cannot use Get Out of My Way this turn.
+ DESPERATE ACT — 1 BLOOD (BOTH)
+Feed the Rage
++2 attack dice on next Fist Fight. Bloodied: on a hit, push target 2".
+ ✦ Won't Stay Down · Reaction · Once per gameWhen Maggie would lose her last blood token, she keeps 1 instead. If another effect would also save her, her owner picks one; the rest are not used up.
+ Brickhouse Barry
+👊 Bruiser
+ Skill 13Blood 8Spd 3"Atk 2Def 6/10
+ PASSIVE
+Thick Skull
+Enemies reroll 1 die on ranged attacks against Barry.
+ ACTIVE — YOUR ACTION
+Running Start
+Instead of your normal Move, move up to 6" toward an enemy. Does not provoke Retaliation. If you end engaged, make a free Fist Fight.
+ DESPERATE ACT — 2 BLOOD / BLOODIED: 1
+Run Through
+Move Speed straight. Free Fist Fight vs the first enemy passed within 1". Bloodied: +1 attack die.
+ ✦ You're In My Seat · ReactionWhen an enemy moves within 1" of Barry, make a free Fist Fight against it before it finishes moving. On a hit, its movement ends.
+🍺 BARFLIES — Defence 10 / 14 in cover
+ Barmaid Bessie
+🍺 Barfly
+ Skill 12Blood 8Spd 4"Atk 2Def 10/14
+ PASSIVE
+Knows Every Corner
+Move through Clutter without stopping. Ignores movement penalties from card effects, including effects that reduce movement to 0. Greasy Floor has no effect on Bessie.
+ ACTIVE — YOUR ACTION
+This One's On Me
+One friendly model within 4" draws 2 cards.
+ DESPERATE ACT — 1 BLOOD (BOTH)
+Behind the Bar
+Draw 2 cards immediately. Bloodied: Draw 3 instead.
+ ✦ I Know This Place · FreePlace Bessie next to any Clutter on the table regardless of distance, not within 3" of a Prize Token. Does not count as movement; does not provoke Retaliation. Cannot attack this turn.
+ Lucky Lenny
+🍺 Barfly
+ Skill 11Blood 5Spd 4"Atk 2Def 10/14
+ PASSIVE
+Always Near a Drink
+Start of each turn: draw 1 card.
+ ACTIVE — YOUR ACTION
+Bottle Collection
+Draw 3 cards. Play 1 ranged card from them as part of this Action (normal ranged rules apply). Keep the rest.
+ DESPERATE ACT — 2 BLOOD / BLOODIED: 1
+On the House
+One die in your next roll automatically succeeds. Roll the remaining dice as normal.
+ ✦ Didn't See That Coming · FreeBefore a ranged attack this turn: ignore cover and opponent cannot play Reaction cards.
+ One-Eyed McGee
+🍺 Barfly
+ Skill 13Blood 6Spd 4"Atk 2Def 10/14
+ PASSIVE
+Low Tactics
++1 attack die when attacking a damaged model.
+ ACTIVE — YOUR ACTION
+Headbutt
+Target engaged enemy loses 1 blood token. That enemy cannot use Desperate Acts until the end of this turn.
+ DESPERATE ACT — 2 BLOOD / BLOODIED: 1
+Dirty Work
+Roll McGee's normal attack dice (2) against any enemy model within 6" in LoS (Bloodied: 9"). No Reactions allowed.
+ ✦ Sucker Punch · ReactionWhen an enemy moves within 1" of McGee, make a free Fist Fight against it before it finishes moving.
+🤜 MOB BOSSES — Defence 10 / 14 in cover
+ The Colonel
+🤜 Mob Boss
+ Skill 11Blood 6Spd 4"Atk 2Def 10/14
+ PASSIVE
+Calculated
+Once per turn, reroll 1 die from any roll the Colonel makes.
+ ACTIVE — YOUR ACTION
+Tactical Genius
+Gain 1 extra Command Token this turn. Both Command Tokens may be spent on the same model, on top of that model's Order Token activations. There is no activation cap — a Brute can reach four (its two Order Tokens, plus both Command Tokens).
+ DESPERATE ACT — 2 BLOOD / BLOODIED: 1
+Fall In
+One friendly model within 6" activates for free, even if it has already activated this turn. Bloodied: any model on the table.
+ ✦ Flanking Manoeuvre · OrderMove up to 2 friendly Scrappers within 6" up to 4" each for free. No Retaliation.
+ Mother Malone
+🤜 Mob Boss
+ Skill 13Blood 7Spd 5"Atk 2Def 10/14
+ PASSIVE
+Everyone Listens to Mam
+Friendly Scrappers within 4" use Malone's Skill 13 for all their attacks (Fist Fight and ranged).
+ ACTIVE — YOUR ACTION
+Get In There
+Move one friendly Scrapper within 6" their full Speed. No Retaliation.
+ DESPERATE ACT — 2 BLOOD / BLOODIED: 1
+Mother's Wrath
+Scrappers within 4" roll +1 attack die this turn. Bloodied: range extends to 6".
+ ✦ Back Me Up, Lads · ReactionWhen Malone is attacked, every friendly Scrapper within 4" makes a free Fist Fight against the attacker if it is engaged with that Scrapper; otherwise no effect. Free Fist Fights — no Gang Up.
+ Tiny
+🤜 Mob Boss
+ Skill 10Blood 7Spd 5"Atk 2Def 10/14
+ PASSIVE
+Underestimated
+Enemies cannot use Gang Up against Tiny.
+ ACTIVE — YOUR ACTION
+Ankle Biter
+Engaged enemy loses 1 Order Token. If the target has no Order Tokens remaining, this has no effect.
+ DESPERATE ACT — 1 BLOOD · REACTION
+You Missed
+When targeted by a ranged attack: move 2" (Bloodied: 4") before it resolves.
+ ✦ Not So Tiny · ReactionAfter Tiny is attacked, immediately make a free Fist Fight against the attacker if it is engaged with Tiny; otherwise no effect.
+🃏 GRIFTER — Defence 10 / 14 in cover
+ Slick Vince
+🃏 Grifter
+ Skill 12Blood 5Spd 4"Atk 2Def 10/14
+ PASSIVE
+Hard to Read
+Enemies must fully declare their action before you decide whether to play a Reaction.
+ ACTIVE — YOUR ACTION
+Palmed Card
+Set 1 card from your hand aside face down. During one later friendly activation this turn you may play it as that activation's Free Action (replacing its buff slot), even if it is an Order card. If it is unused by the End Phase, discard it.
+ DESPERATE ACT — 2 BLOOD / BLOODIED: 1
+I'll Have That
+When opponent plays a Gear card, add it to your hand after it resolves. Bloodied: also draw 1 card.
+ ✦ That's My Card · ReactionDiscard 1 card from your hand. Cancel any Gear card your opponent just played.

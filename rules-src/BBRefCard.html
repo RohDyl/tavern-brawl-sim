@@ -1,0 +1,182 @@
+<html data-type="html" data-identifier="c8a1e4b2-7d6f-4c90-a1b2-bb92refcard01" data-title="Tavern Brawl — Big Bozza Cards v9.2" data-version="1" width="1100" height="1400"><head><title>Tavern Brawl — Big Bozza Cards v9.2</title></head><body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#C4820A;background-image:radial-gradient(ellipse at 20% 25%,rgba(180,60,140,.22) 0%,transparent 50%),radial-gradient(ellipse at 80% 75%,rgba(0,180,160,.16) 0%,transparent 50%);font-family:'Nunito',sans-serif;padding:24px 18px 48px;color:#1a0a00;}
+.toolbar{text-align:center;margin-bottom:18px;}
+.toolbar h1{font-family:'Bangers',cursive;font-size:28px;color:#FFD700;letter-spacing:.08em;text-shadow:2px 2px 0 #111,3px 3px 0 #FF4F8B;}
+.toolbar p{font-family:'Bangers',cursive;font-size:13px;color:#1a0a00;letter-spacing:.08em;margin-top:4px;}
+.print-btn{font-family:'Bangers',cursive;font-size:14px;padding:6px 18px;background:#00C8B4;border:2px solid #111;border-radius:6px;cursor:pointer;box-shadow:2px 2px 0 #111;letter-spacing:.08em;margin-top:8px;}
+.print-btn:active{transform:scale(.97);}
+.arch-label{font-family:'Bangers',cursive;font-size:18px;letter-spacing:.1em;text-align:center;margin:18px auto 10px;background:#111;color:#FFD700;border:3px solid #111;border-radius:12px;padding:4px 0;max-width:720px;box-shadow:3px 3px 0 #000;}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(280px,1fr));gap:16px;max-width:1100px;margin:0 auto;}
+.card{background:#fff;border:3px solid #111;border-radius:10px;overflow:hidden;box-shadow:5px 5px 0 #111;display:flex;flex-direction:column;break-inside:avoid;}
+.head{padding:10px 12px;border-bottom:3px solid #111;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.bruiser .head{background:#FF4F8B;}
+.barfly .head{background:#8BC34A;}
+.mob .head{background:#FFD700;}
+.grifter .head{background:#9B50E0;}
+.name{font-family:'Bangers',cursive;font-size:22px;letter-spacing:.04em;color:#111;line-height:1;}
+.bruiser .name,.grifter .name{color:#fff;text-shadow:1px 1px 0 #000;}
+.arch{font-family:'Bangers',cursive;font-size:12px;letter-spacing:.08em;margin-top:2px;opacity:.75;}
+.bruiser .arch,.grifter .arch{color:#fff;}
+.stats{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;}
+.chip{background:#111;color:#FFD700;font-family:'Bangers',cursive;font-size:11px;padding:2px 6px;border-radius:4px;letter-spacing:.04em;white-space:nowrap;}
+.chip span{color:#fff;}
+.body{padding:10px 12px;flex:1;}
+.ab{margin-bottom:8px;}
+.ab-label{font-family:'Bangers',cursive;font-size:10px;letter-spacing:.1em;color:#888;}
+.ab-name{font-family:'Bangers',cursive;font-size:15px;letter-spacing:.04em;color:#111;}
+.ab-text{font-size:12.5px;font-weight:700;color:#333;line-height:1.4;}
+.sig{border-top:3px solid #111;padding:8px 12px;background:#f8f0c0;font-size:12.5px;font-weight:700;color:#333;line-height:1.4;}
+.sig strong{font-family:'Bangers',cursive;font-size:13px;letter-spacing:.04em;display:block;color:#111;margin-bottom:2px;}
+.solo{max-width:540px;}
+@media(max-width:720px){.grid{grid-template-columns:1fr;}}
+@media print{
+  body{background:#fff;padding:0;}
+  .toolbar{display:none;}
+  .card{box-shadow:none;break-inside:avoid;}
+  .arch-label{box-shadow:none;}
+}
+</style>
+
+<div class="toolbar">
+  <h1>🍺 TAVERN BRAWL — Big Bozza Cards</h1>
+  <p>All 10 bosses · v9.2 · Signature timing in the gold bar · an Active is your Action</p>
+  <button class="print-btn" id="printBtn">🖨 Print</button>
+</div>
+
+<div class="arch-label">👊 BRUISERS — Defence 6 / 10 in cover</div>
+<div class="grid">
+
+  <div class="card bruiser">
+    <div class="head"><div><div class="name">Big Sal</div><div class="arch">👊 Bruiser</div></div>
+      <div class="stats"><span class="chip">Skill <span>14</span></span><span class="chip">Blood <span>7</span></span><span class="chip">Spd <span>3"</span></span><span class="chip">Atk <span>2</span></span><span class="chip">Def <span>6/10</span></span></div></div>
+    <div class="body">
+      <div class="ab"><div class="ab-label">PASSIVE</div><div class="ab-name">Dead Weight</div><div class="ab-text">Cannot be pushed or moved by any card effect.</div></div>
+      <div class="ab"><div class="ab-label">ACTIVE — YOUR ACTION</div><div class="ab-name">Table Flip</div><div class="ab-text">Push all enemy models within 3" back 2". Each loses 1 blood token.</div></div>
+      <div class="ab"><div class="ab-label">DESPERATE ACT — 2 BLOOD / BLOODIED: 1</div><div class="ab-name">You're All Getting It</div><div class="ab-text">Push all enemy models within 3" back 2" (Bloodied: 4"). Each loses 2 blood.</div></div>
+    </div>
+    <div class="sig"><strong>✦ Last Warning · Reaction</strong>Play when Sal takes damage. All attacks against Sal roll 1 fewer die this turn. Minimum 1.</div>
+  </div>
+
+  <div class="card bruiser">
+    <div class="head"><div><div class="name">Mad Maggie</div><div class="arch">👊 Bruiser</div></div>
+      <div class="stats"><span class="chip">Skill <span>12</span></span><span class="chip">Blood <span>5</span></span><span class="chip">Spd <span>3"</span></span><span class="chip">Atk <span>2</span></span><span class="chip">Def <span>6/10</span></span></div></div>
+    <div class="body">
+      <div class="ab"><div class="ab-label">PASSIVE</div><div class="ab-name">The More It Hurts</div><div class="ab-text">For every 2 blood below her max (5), Maggie rolls +1 attack die on Fist Fights. Maximum +2 bonus dice.</div></div>
+      <div class="ab"><div class="ab-label">ACTIVE — YOUR ACTION</div><div class="ab-name">Frenzy</div><div class="ab-text">Make 2 Fist Fight attacks this activation. The More It Hurts, buff cards and Come On Then! apply to the first Fist Fight only. Cannot use Get Out of My Way this turn.</div></div>
+      <div class="ab"><div class="ab-label">DESPERATE ACT — 1 BLOOD (BOTH)</div><div class="ab-name">Feed the Rage</div><div class="ab-text">+2 attack dice on next Fist Fight. Bloodied: on a hit, push target 2".</div></div>
+    </div>
+    <div class="sig"><strong>✦ Won't Stay Down · Reaction · Once per game</strong>When Maggie would lose her last blood token, she keeps 1 instead. If another effect would also save her, her owner picks one; the rest are not used up.</div>
+  </div>
+
+  <div class="card bruiser">
+    <div class="head"><div><div class="name">Brickhouse Barry</div><div class="arch">👊 Bruiser</div></div>
+      <div class="stats"><span class="chip">Skill <span>13</span></span><span class="chip">Blood <span>8</span></span><span class="chip">Spd <span>3"</span></span><span class="chip">Atk <span>2</span></span><span class="chip">Def <span>6/10</span></span></div></div>
+    <div class="body">
+      <div class="ab"><div class="ab-label">PASSIVE</div><div class="ab-name">Thick Skull</div><div class="ab-text">Enemies reroll 1 die on ranged attacks against Barry.</div></div>
+      <div class="ab"><div class="ab-label">ACTIVE — YOUR ACTION</div><div class="ab-name">Running Start</div><div class="ab-text">Instead of your normal Move, move up to 6" toward an enemy. Does not provoke Retaliation. If you end engaged, make a free Fist Fight.</div></div>
+      <div class="ab"><div class="ab-label">DESPERATE ACT — 2 BLOOD / BLOODIED: 1</div><div class="ab-name">Run Through</div><div class="ab-text">Move Speed straight. Free Fist Fight vs the first enemy passed within 1". Bloodied: +1 attack die.</div></div>
+    </div>
+    <div class="sig"><strong>✦ You're In My Seat · Reaction</strong>When an enemy moves within 1" of Barry, make a free Fist Fight against it before it finishes moving. On a hit, its movement ends.</div>
+  </div>
+
+</div>
+
+<div class="arch-label">🍺 BARFLIES — Defence 10 / 14 in cover</div>
+<div class="grid">
+
+  <div class="card barfly">
+    <div class="head"><div><div class="name">Barmaid Bessie</div><div class="arch">🍺 Barfly</div></div>
+      <div class="stats"><span class="chip">Skill <span>12</span></span><span class="chip">Blood <span>8</span></span><span class="chip">Spd <span>4"</span></span><span class="chip">Atk <span>2</span></span><span class="chip">Def <span>10/14</span></span></div></div>
+    <div class="body">
+      <div class="ab"><div class="ab-label">PASSIVE</div><div class="ab-name">Knows Every Corner</div><div class="ab-text">Move through Clutter without stopping. Ignores movement penalties from card effects, including effects that reduce movement to 0. Greasy Floor has no effect on Bessie.</div></div>
+      <div class="ab"><div class="ab-label">ACTIVE — YOUR ACTION</div><div class="ab-name">This One's On Me</div><div class="ab-text">One friendly model within 4" draws 2 cards.</div></div>
+      <div class="ab"><div class="ab-label">DESPERATE ACT — 1 BLOOD (BOTH)</div><div class="ab-name">Behind the Bar</div><div class="ab-text">Draw 2 cards immediately. Bloodied: Draw 3 instead.</div></div>
+    </div>
+    <div class="sig"><strong>✦ I Know This Place · Free</strong>Place Bessie next to any Clutter on the table regardless of distance, not within 3" of a Prize Token. Does not count as movement; does not provoke Retaliation. Cannot attack this turn.</div>
+  </div>
+
+  <div class="card barfly">
+    <div class="head"><div><div class="name">Lucky Lenny</div><div class="arch">🍺 Barfly</div></div>
+      <div class="stats"><span class="chip">Skill <span>11</span></span><span class="chip">Blood <span>5</span></span><span class="chip">Spd <span>4"</span></span><span class="chip">Atk <span>2</span></span><span class="chip">Def <span>10/14</span></span></div></div>
+    <div class="body">
+      <div class="ab"><div class="ab-label">PASSIVE</div><div class="ab-name">Always Near a Drink</div><div class="ab-text">Start of each turn: draw 1 card.</div></div>
+      <div class="ab"><div class="ab-label">ACTIVE — YOUR ACTION</div><div class="ab-name">Bottle Collection</div><div class="ab-text">Draw 3 cards. Play 1 ranged card from them as part of this Action (normal ranged rules apply). Keep the rest.</div></div>
+      <div class="ab"><div class="ab-label">DESPERATE ACT — 2 BLOOD / BLOODIED: 1</div><div class="ab-name">On the House</div><div class="ab-text">One die in your next roll automatically succeeds. Roll the remaining dice as normal.</div></div>
+    </div>
+    <div class="sig"><strong>✦ Didn't See That Coming · Free</strong>Before a ranged attack this turn: ignore cover and opponent cannot play Reaction cards.</div>
+  </div>
+
+  <div class="card barfly">
+    <div class="head"><div><div class="name">One-Eyed McGee</div><div class="arch">🍺 Barfly</div></div>
+      <div class="stats"><span class="chip">Skill <span>13</span></span><span class="chip">Blood <span>6</span></span><span class="chip">Spd <span>4"</span></span><span class="chip">Atk <span>2</span></span><span class="chip">Def <span>10/14</span></span></div></div>
+    <div class="body">
+      <div class="ab"><div class="ab-label">PASSIVE</div><div class="ab-name">Low Tactics</div><div class="ab-text">+1 attack die when attacking a damaged model.</div></div>
+      <div class="ab"><div class="ab-label">ACTIVE — YOUR ACTION</div><div class="ab-name">Headbutt</div><div class="ab-text">Target engaged enemy loses 1 blood token. That enemy cannot use Desperate Acts until the end of this turn.</div></div>
+      <div class="ab"><div class="ab-label">DESPERATE ACT — 2 BLOOD / BLOODIED: 1</div><div class="ab-name">Dirty Work</div><div class="ab-text">Roll McGee's normal attack dice (2) against any enemy model within 6" in LoS (Bloodied: 9"). No Reactions allowed.</div></div>
+    </div>
+    <div class="sig"><strong>✦ Sucker Punch · Reaction</strong>When an enemy moves within 1" of McGee, make a free Fist Fight against it before it finishes moving.</div>
+  </div>
+
+</div>
+
+<div class="arch-label">🤜 MOB BOSSES — Defence 10 / 14 in cover</div>
+<div class="grid">
+
+  <div class="card mob">
+    <div class="head"><div><div class="name">The Colonel</div><div class="arch">🤜 Mob Boss</div></div>
+      <div class="stats"><span class="chip">Skill <span>11</span></span><span class="chip">Blood <span>6</span></span><span class="chip">Spd <span>4"</span></span><span class="chip">Atk <span>2</span></span><span class="chip">Def <span>10/14</span></span></div></div>
+    <div class="body">
+      <div class="ab"><div class="ab-label">PASSIVE</div><div class="ab-name">Calculated</div><div class="ab-text">Once per turn, reroll 1 die from any roll the Colonel makes.</div></div>
+      <div class="ab"><div class="ab-label">ACTIVE — YOUR ACTION</div><div class="ab-name">Tactical Genius</div><div class="ab-text">Gain 1 extra Command Token this turn. Both Command Tokens may be spent on the same model, on top of that model's Order Token activations. There is no activation cap — a Brute can reach four (its two Order Tokens, plus both Command Tokens).</div></div>
+      <div class="ab"><div class="ab-label">DESPERATE ACT — 2 BLOOD / BLOODIED: 1</div><div class="ab-name">Fall In</div><div class="ab-text">One friendly model within 6" activates for free, even if it has already activated this turn. Bloodied: any model on the table.</div></div>
+    </div>
+    <div class="sig"><strong>✦ Flanking Manoeuvre · Order</strong>Move up to 2 friendly Scrappers within 6" up to 4" each for free. No Retaliation.</div>
+  </div>
+
+  <div class="card mob">
+    <div class="head"><div><div class="name">Mother Malone</div><div class="arch">🤜 Mob Boss</div></div>
+      <div class="stats"><span class="chip">Skill <span>13</span></span><span class="chip">Blood <span>7</span></span><span class="chip">Spd <span>5"</span></span><span class="chip">Atk <span>2</span></span><span class="chip">Def <span>10/14</span></span></div></div>
+    <div class="body">
+      <div class="ab"><div class="ab-label">PASSIVE</div><div class="ab-name">Everyone Listens to Mam</div><div class="ab-text">Friendly Scrappers within 4" use Malone's Skill 13 for all their attacks (Fist Fight and ranged).</div></div>
+      <div class="ab"><div class="ab-label">ACTIVE — YOUR ACTION</div><div class="ab-name">Get In There</div><div class="ab-text">Move one friendly Scrapper within 6" their full Speed. No Retaliation.</div></div>
+      <div class="ab"><div class="ab-label">DESPERATE ACT — 2 BLOOD / BLOODIED: 1</div><div class="ab-name">Mother's Wrath</div><div class="ab-text">Scrappers within 4" roll +1 attack die this turn. Bloodied: range extends to 6".</div></div>
+    </div>
+    <div class="sig"><strong>✦ Back Me Up, Lads · Reaction</strong>When Malone is attacked, every friendly Scrapper within 4" makes a free Fist Fight against the attacker if it is engaged with that Scrapper; otherwise no effect. Free Fist Fights — no Gang Up.</div>
+  </div>
+
+  <div class="card mob">
+    <div class="head"><div><div class="name">Tiny</div><div class="arch">🤜 Mob Boss</div></div>
+      <div class="stats"><span class="chip">Skill <span>10</span></span><span class="chip">Blood <span>7</span></span><span class="chip">Spd <span>5"</span></span><span class="chip">Atk <span>2</span></span><span class="chip">Def <span>10/14</span></span></div></div>
+    <div class="body">
+      <div class="ab"><div class="ab-label">PASSIVE</div><div class="ab-name">Underestimated</div><div class="ab-text">Enemies cannot use Gang Up against Tiny.</div></div>
+      <div class="ab"><div class="ab-label">ACTIVE — YOUR ACTION</div><div class="ab-name">Ankle Biter</div><div class="ab-text">Engaged enemy loses 1 Order Token. If the target has no Order Tokens remaining, this has no effect.</div></div>
+      <div class="ab"><div class="ab-label">DESPERATE ACT — 1 BLOOD · REACTION</div><div class="ab-name">You Missed</div><div class="ab-text">When targeted by a ranged attack: move 2" (Bloodied: 4") before it resolves.</div></div>
+    </div>
+    <div class="sig"><strong>✦ Not So Tiny · Reaction</strong>After Tiny is attacked, immediately make a free Fist Fight against the attacker if it is engaged with Tiny; otherwise no effect.</div>
+  </div>
+
+</div>
+
+<div class="arch-label">🃏 GRIFTER — Defence 10 / 14 in cover</div>
+<div class="grid">
+  <div class="card grifter solo">
+    <div class="head"><div><div class="name">Slick Vince</div><div class="arch">🃏 Grifter</div></div>
+      <div class="stats"><span class="chip">Skill <span>12</span></span><span class="chip">Blood <span>5</span></span><span class="chip">Spd <span>4"</span></span><span class="chip">Atk <span>2</span></span><span class="chip">Def <span>10/14</span></span></div></div>
+    <div class="body">
+      <div class="ab"><div class="ab-label">PASSIVE</div><div class="ab-name">Hard to Read</div><div class="ab-text">Enemies must fully declare their action before you decide whether to play a Reaction.</div></div>
+      <div class="ab"><div class="ab-label">ACTIVE — YOUR ACTION</div><div class="ab-name">Palmed Card</div><div class="ab-text">Set 1 card from your hand aside face down. During one later friendly activation this turn you may play it as that activation's Free Action (replacing its buff slot), even if it is an Order card. If it is unused by the End Phase, discard it.</div></div>
+      <div class="ab"><div class="ab-label">DESPERATE ACT — 2 BLOOD / BLOODIED: 1</div><div class="ab-name">I'll Have That</div><div class="ab-text">When opponent plays a Gear card, add it to your hand after it resolves. Bloodied: also draw 1 card.</div></div>
+    </div>
+    <div class="sig"><strong>✦ That's My Card · Reaction</strong>Discard 1 card from your hand. Cancel any Gear card your opponent just played.</div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded',function(){
+    document.getElementById('printBtn').addEventListener('click',function(){window.print();});
+  });
+</script>
+</body></html>
