@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import * as G from './game';
 import type { Game, Model, Option } from './game';
 import Board, { type HoverInfo } from './components/Board';
@@ -40,6 +40,21 @@ export default function App() {
   const [retal, setRetal] = useState<string[]>([]);
   const [seedInput, setSeedInput] = useState('');
   const [bbView, setBbView] = useState<number | null>(null);
+  // layout: docks + hand remember their state; docks open by themselves only when there is room beside the table
+  const ls = (k: string): boolean | undefined => { try { const v = localStorage.getItem(k); return v === '1' ? true : v === '0' ? false : undefined; } catch { return undefined; } };
+  const [leftPref, setLeftPref] = useState<boolean | undefined>(() => ls('tb.left'));
+  const [rightPref, setRightPref] = useState<boolean | undefined>(() => ls('tb.right'));
+  const [handOpen, setHandOpen] = useState<boolean>(() => ls('tb.hand') ?? false);
+  const save = (k: string, v: boolean) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch { /* ignore */ } };
+  const stageRef = useRef<HTMLElement>(null);
+  const [stage, setStage] = useState({ w: 1280, h: 700 });
+  useEffect(() => {
+    const el = stageRef.current; if (!el) return;
+    const ro = new ResizeObserver(() => setStage({ w: el.clientWidth, h: el.clientHeight })); ro.observe(el); setStage({ w: el.clientWidth, h: el.clientHeight });
+    return () => ro.disconnect();
+  }, []);
+  const fitPx = Math.min(stage.w, stage.h * (41.8 / 35.8));
+  const room = (stage.w - fitPx) / 2 + fitPx * (2.9 / 41.8) * 0.5; // free space beside the table (half the ruler margin counts)
 
   const commit = (next: Game) => { setPast(p => [...p.slice(-199), g]); setG(next); };
   const undo = () => { if (!past.length) return; setG(past[past.length - 1]); setPast(p => p.slice(0, -1)); setFF(null); setScav(null); setRetal([]); };
@@ -123,10 +138,19 @@ export default function App() {
   const phaseKey = PHASES.find(p => p.match.includes(g.phase))!.key;
   const bbPi = bbView ?? (sel ? sel.owner : g.phase === 'action' ? g.current : 0);
   const lastLog = g.log.slice(-3).reverse();
+  const setupPhase = g.phase === 'squads' || g.phase === 'table' || g.phase === 'initiative';
+  const rightOpen = ff ? true : (rightPref ?? (room >= 292 || setupPhase));
+  const turnLabel = ff ? 'Fist Fight' : ({ squads: '1 · Crews', table: '2 · Table', initiative: '3 · Roll-off', deploy: '4 · Deploy', order: 'Order phase', bid: 'Bid', action: 'Turn panel', end: 'End phase', over: 'Last orders' } as Record<string, string>)[g.phase];
+  const leftOpen = leftPref ?? room >= 262;
+  const hasHand = !!g.players[handPi] && g.phase !== 'squads' && g.phase !== 'table';
+  const needPick = !!scav || (g.phase === 'bid' && handPi === bids.length);
+  const handShown = hasHand && (handOpen || needPick);
+  const dragY = useRef(0);
+  const setHand = (v: boolean) => { setHandOpen(v); save('tb.hand', v); };
 
   return <div className="app">
     <header>
-      <div className="brand"><h1>TAVERN BRAWL</h1><span>TABLE SIM v0.1 · BLOOD · ORDERS · SCORE</span></div>
+      <div className="brand"><h1>TAVERN BRAWL</h1></div>
       <div className="tracker">
         <div className="turns">{[1, 2, 3, 4].map(t => <span key={t} className={`pint ${g.turn === t ? 'now' : g.turn > t ? 'done' : ''}`} title={`Turn ${t}`}><svg viewBox="0 0 20 28"><path d="M3 3 h14 l-1.6 22 h-10.8 z" className="glass" /><path d="M4 9 h12 l-1.2 15 h-9.6 z" className="ale" /><path d="M3 3 h14 v5 h-14 z" className="head" /></svg><b>{t}</b></span>)}</div>
         <div className="phases">{PHASES.map(p => <span key={p.key} className={`ph ${phaseKey === p.key ? 'now' : ''}`}>{p.label}</span>)}</div>
@@ -134,36 +158,32 @@ export default function App() {
       </div>
       <div className="tools">
         <span className="seed" title="Table seed — replay this layout">Seed <b>{g.seed}</b></span>
-        <button onClick={undo} disabled={!past.length}>↶ Undo</button>
-        <button className={ruler ? 'on' : ''} onClick={() => setRuler(!ruler)}>📏 Tape</button>
-        <button className={freeMove ? 'on' : ''} onClick={() => setFreeMove(!freeMove)} title="Drag any model with no limits (pushes, card moves)">✋ Free move</button>
-        <button className={drawer === 'rules' ? 'on' : ''} onClick={() => setDrawer(drawer === 'rules' ? null : 'rules')}>⏱ 1-minute rules</button>
-        <button className={drawer === 'key' ? 'on' : ''} onClick={() => setDrawer(drawer === 'key' ? null : 'key')}>🗝 Key</button>
+        <button onClick={undo} disabled={!past.length} title="Undo (Ctrl+Z)">↶<span className="lb"> Undo</span></button>
+        <button className={ruler ? 'on' : ''} onClick={() => setRuler(!ruler)} title="Tape measure: drag on the table">📏<span className="lb"> Tape</span></button>
+        <button className={freeMove ? 'on' : ''} onClick={() => setFreeMove(!freeMove)} title="Free move: drag any model with no limits (pushes, card moves)">✋<span className="lb"> Free move</span></button>
+        <button className={drawer === 'rules' ? 'on' : ''} onClick={() => setDrawer(drawer === 'rules' ? null : 'rules')} title="The game in one minute">⏱<span className="lb"> 1-minute rules</span></button>
+        <button className={drawer === 'key' ? 'on' : ''} onClick={() => setDrawer(drawer === 'key' ? null : 'key')} title="Key to the table">🗝<span className="lb"> Key</span></button>
       </div>
     </header>
-    <main>
-      <aside className="left">
+    <main className="stage" ref={stageRef}>
+      {leftOpen && <aside className="dock left">
         <PlayerMats g={g} onTokens={(pi, k, d) => mut(x => { const p = x.players[pi]; if (k === 'order') p.orderTokens = Math.max(0, p.orderTokens + d); else p.commandTokens = Math.max(0, p.commandTokens + d); G.log(x, `${p.name} ${d > 0 ? 'gains' : 'loses'} a${k === 'order' ? 'n Order' : ' Command'} Token (manual).`, pi); })}
           onScore={(pi, d) => mut(x => { x.players[pi].score = Math.max(0, x.players[pi].score + d); G.log(x, `${x.players[pi].name} score ${d > 0 ? '+1' : '−1'} (manual).`, pi); })} />
         {g.models.length > 0 && <>
           <div className="bbtabs">{g.players.map((p, i) => <button key={i} className={bbPi === i ? 'on' : ''} style={{ ['--pc' as string]: p.color }} onClick={() => setBbView(bbView === i ? null : i)}>{p.name}</button>)}</div>
           {sel && sel.kind !== 'bb' && sel.owner === bbPi ? <ModelCard m={sel} /> : <BBCard g={g} pi={bbPi} />}
         </>}
-      </aside>
+      </aside>}
       <section className="table-wrap">
         <Board g={g} selected={selected} onSelect={id => { setSelected(id); }} canDrag={canDrag} limitFor={limitFor} clampZone={clampZone} onDrop={onDrop}
           onHover={setHover} ruler={ruler} freeMove={freeMove} targets={act && !act.actionUsed && act.option !== 'legit' && act.option !== 'shove' ? engagedTargets.map(e => e.id) : []}
           onTarget={id => act && setFF({ att: act.modelId, def: id, free: false })} />
-        <div className={`ticker ${drawer === 'log' ? 'open' : ''}`} onClick={() => setDrawer(drawer === 'log' ? null : 'log')}>
-          <div className="t-head">Last moves · tap for log</div>
-          {lastLog.map((l, i) => <div key={i} className="t-line" style={{ borderColor: l.who !== null ? g.players[l.who]?.color : '#f4ead2' }}>{l.text}</div>)}
-        </div>
         {drawer === 'log' && <div className="drawer log"><div className="d-head"><h3>Action log</h3><button onClick={undo} disabled={!past.length}>↶ Undo last</button><button className="x" onClick={() => setDrawer(null)}>✕</button></div>
           <ol>{g.log.map((l, i) => <li key={i} style={{ borderColor: l.who !== null ? g.players[l.who]?.color : 'transparent' }}><small>T{l.turn}</small> {l.text}</li>).reverse()}</ol></div>}
         {drawer === 'rules' && <div className="drawer"><button className="x" onClick={() => setDrawer(null)}>✕</button><OneMinute /></div>}
         {drawer === 'key' && <div className="drawer"><button className="x" onClick={() => setDrawer(null)}>✕</button><Legend g={g} /></div>}
       </section>
-      <aside className="right chalk">
+      {rightOpen && <aside className="dock right chalk">
         {ff ? <FistFight key={ff.att + ff.def} g={g} attacker={g.models.find(m => m.id === ff.att)!} defender={g.models.find(m => m.id === ff.def)!} free={ff.free} primary={!ff.free} onApply={applyFF} onClose={() => setFF(null)} /> : <>
           {g.phase === 'squads' && <div className="step">
             <h2>1 · Build your crews</h2>
@@ -254,16 +274,32 @@ export default function App() {
             {G.engagedWith(g, sel).length > 0 && <div className="btns">{G.engagedWith(g, sel).map(e => <button key={e.id} onClick={() => setFF({ att: sel.id, def: e.id, free: true })}>Free FF → {e.name}</button>)}</div>}
           </div>}
         </>}
-      </aside>
+      </aside>}
+      <div className="stage-bar">
+        <button className={`chip-btn ${leftOpen ? 'on' : ''}`} onClick={() => { setLeftPref(!leftOpen); save('tb.left', !leftOpen); }} title="Player mats, tokens and the Big Bozza card">{leftOpen ? '✕' : '👥'} Crews</button>
+        <button className={`chip-btn turnchip ${rightOpen ? 'on' : (g.phase !== 'action' || !!selected) ? 'nudge' : ''}`} onClick={() => { setRightPref(!rightOpen); save('tb.right', !rightOpen); }} title="What to do now: phase steps, activation, Fist Fight">{rightOpen ? '✕' : '📋'} {turnLabel}</button>
+      </div>
     </main>
-    {g.players[handPi] && g.phase !== 'squads' && g.phase !== 'table' && <footer>
-      <div className="handtabs">{g.players.map((p, i) => <button key={i} className={handPi === i ? 'on' : ''} style={{ ['--pc' as string]: p.color }} onClick={() => { const peek = i !== handPi; setHandPi(i); if (peek) setReveal(false); }}>{p.name} · {p.hand.length}</button>)}</div>
-      {scav ? <HandPanel g={{ ...g, players: g.players.map((p, i) => i === scav.pi ? { ...p, hand: scav.cards } : p) }} pi={scav.pi} reveal={true} setReveal={() => {}} onPlay={() => {}} onDiscard={() => {}} onDraw={() => {}}
+    {hasHand && <div className="handspace" />}
+    <footer className={`handdock ${handShown ? 'open' : ''} ${hasHand ? '' : 'nohand'}`} style={{ ['--pc' as string]: g.players[handPi]?.color ?? '#FFD700' }}>
+      <div className="handle">
+        {hasHand && <div className="hh" role="button" tabIndex={0} aria-expanded={handShown} title={handShown ? 'Tap or drag down to tuck the hand away' : 'Tap or drag up to open your hand'}
+          onPointerDown={e => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); dragY.current = e.clientY; }}
+          onPointerUp={e => { const dy = e.clientY - dragY.current; if (dy < -22) setHand(true); else if (dy > 22) setHand(false); else setHand(!handOpen); }}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setHand(!handOpen); } }}>
+          <span className="grip">{handShown ? '▾' : '▴'}</span><b>{g.players[handPi].name}'s hand</b><i>{g.players[handPi].hand.length}</i>
+        </div>}
+        {hasHand && <div className="handtabs">{g.players.map((p, i) => <button key={i} className={handPi === i ? 'on' : ''} style={{ ['--pc' as string]: p.color }} onClick={() => { const peek = i !== handPi; setHandPi(i); if (peek) setReveal(false); setHand(true); }}>{p.name.split(' ')[0]} · {p.hand.length}</button>)}</div>}
+        <div className="lastmv" onClick={() => setDrawer(drawer === 'log' ? null : 'log')} title="Tap for the full action log">
+          {lastLog[0] ? <><i style={{ background: lastLog[0].who !== null ? g.players[lastLog[0].who]?.color : '#f4ead2' }} /><span>{lastLog[0].text}</span></> : <span>Action log</span>}<em>log ▴</em>
+        </div>
+      </div>
+      {hasHand && (scav ? <HandPanel g={{ ...g, players: g.players.map((p, i) => i === scav.pi ? { ...p, hand: scav.cards } : p) }} pi={scav.pi} reveal={true} setReveal={() => {}} onPlay={() => {}} onDiscard={() => {}} onDraw={() => {}} active={handShown}
         selectMode="Scavenge: keep one of these two — the other is discarded." onPick={c => { const other = scav.cards.find(k => k !== c); let x = g; if (other) x = G.discardCard(g, scav.pi, other); commit(x); setScav(null); }} />
-        : <HandPanel g={g} pi={handPi} reveal={reveal} setReveal={setReveal} onPlay={c => playCard(handPi, c)} onDiscard={c => commit(G.discardCard(g, handPi, c))} onDraw={() => commit(G.drawFor(g, handPi, 1, 'manual'))}
+        : <HandPanel g={g} pi={handPi} reveal={reveal} setReveal={setReveal} active={handShown} onPlay={c => playCard(handPi, c)} onDiscard={c => commit(G.discardCard(g, handPi, c))} onDraw={() => commit(G.drawFor(g, handPi, 1, 'manual'))}
           selectMode={g.phase === 'bid' && handPi === bids.length ? 'Bid: choose a card (its tip value counts), or press “Bid nothing”.' : undefined}
-          onPick={g.phase === 'bid' && handPi === bids.length ? c => { const b = [...bids, c]; if (b.length === g.playerCount) { commit(G.resolveBids(g, b)); setBids([]); } else setBids(b); } : undefined} />}
-    </footer>}
+          onPick={g.phase === 'bid' && handPi === bids.length ? c => { const b = [...bids, c]; if (b.length === g.playerCount) { commit(G.resolveBids(g, b)); setBids([]); } else setBids(b); } : undefined} />)}
+    </footer>
     <Tooltip g={g} h={hover} />
   </div>;
 }

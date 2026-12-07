@@ -139,13 +139,17 @@ export function Tooltip({ g, h }: { g: Game; h: HoverInfo }) {
   return <div className="tooltip" style={{ left, top }}><h5>{title}</h5>{body}</div>;
 }
 
-export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw, selectMode, onPick }: { g: Game; pi: number; reveal: boolean; setReveal: (b: boolean) => void; onPlay: (c: string) => void; onDiscard: (c: string) => void; onDraw: () => void; selectMode?: string; onPick?: (c: string) => void }) {
+export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw, selectMode, onPick, active = true }: { active?: boolean; g: Game; pi: number; reveal: boolean; setReveal: (b: boolean) => void; onPlay: (c: string) => void; onDiscard: (c: string) => void; onDraw: () => void; selectMode?: string; onPick?: (c: string) => void }) {
   const p = g.players[pi]; if (!p) return null;
   const fan = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(900);
   const [lifted, setLifted] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const leaveT = useRef<number | undefined>(undefined);
+  const [vh, setVh] = useState(() => window.innerHeight);
+  useEffect(() => { const f = () => setVh(window.innerHeight); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  useEffect(() => { if (!active) { setLifted(null); setHover(null); } }, [active]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setLifted(null); setHover(null); } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
   useEffect(() => {
     const el = fan.current; if (!el) return;
     const ro = new ResizeObserver(() => setW(el.clientWidth));
@@ -165,7 +169,7 @@ export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw,
   const phone = w < 640;
   const ratio = 728 / 548;
   const avail = Math.max(140, w - 8);
-  let cw = phone ? 96 : 140;
+  let cw = Math.max(70, Math.min(phone ? 96 : 140, Math.floor(((vh * 0.34 - 30) / 0.8) / ratio)));
   let ch = Math.round(cw * ratio);
   const minPeek = phone ? 24 : 34;
   let step = n <= 1 ? 0 : (avail - cw) / (n - 1);
@@ -180,7 +184,12 @@ export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw,
   const maxAng = n <= 1 ? 0 : Math.min(18, 4 + n * 1.0);
   const shown = reveal ? (lifted ?? hover) : null;
   const trayH = Math.round(ch * 0.8 + (phone ? 22 : 30));
-  const zw = phone ? Math.min(236, w - 16) : 300;
+  const zw0 = phone ? Math.min(236, w - 16) : 300;
+  // header (≈44) + handle bar (34) + hand head (≈34) + fan; if the enlarged card does not fit above the fan, it overlaps the fan instead
+  const above = vh - 44 - 34 - 34 - trayH - 10;
+  const fitsAbove = above >= zw0 * ratio + 46;
+  const zw = fitsAbove ? zw0 : Math.max(120, Math.min(zw0, (vh - 44 - 40 - 10 - 46) / ratio));
+  const zBottom = fitsAbove ? trayH + 6 : 6;
   const shownIdx = shown ? p.hand.indexOf(shown) : -1;
   const zx = shownIdx < 0 ? 0 : Math.max(4, Math.min(w - zw - 4, originX + shownIdx * step + cw / 2 - zw / 2));
 
@@ -219,7 +228,7 @@ export function HandPanel({ g, pi, reveal, setReveal, onPlay, onDiscard, onDraw,
       })}
       {shown && shownIdx >= 0 && (() => {
         const d = cardDef(shown);
-        return <div className={`zoom t-${d.type.toLowerCase()}`} style={{ left: zx, width: zw, bottom: trayH + 6 }}
+        return <div className={`zoom t-${d.type.toLowerCase()}`} style={{ left: zx, width: zw, bottom: zBottom }}
           onPointerDown={e => e.stopPropagation()}
           onPointerEnter={() => enter(shown)} onPointerLeave={() => leave(shown)}>
           <GearCard d={d} />

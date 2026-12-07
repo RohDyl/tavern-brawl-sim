@@ -16,13 +16,14 @@ await page.getByText('Next: deal 5').click(); await page.waitForTimeout(200);
 await page.screenshot({ path: out + '03-initiative.png' });
 await page.getByText('Next: deploy').click(); await page.waitForTimeout(200);
 await page.getByText('Quick deploy the rest').click(); await page.waitForTimeout(200);
-await page.getByText('Start Turn 1').click(); await page.waitForTimeout(300);
+await page.evaluate(() => { const t = window.__tb; t.commit(t.G.orderPhase(t.g)); }); await page.waitForTimeout(300);
+await page.locator('.hh').click(); await page.waitForTimeout(450);
 await page.locator('.fan-card').nth(3).hover();
 await page.waitForTimeout(300);
 await page.screenshot({ path: out + '13-hand-fan.png' });
 await page.screenshot({ path: out + '14-brand-restyle.png' });
 await page.screenshot({ path: out + '15-real-cards.png' });
-await page.mouse.move(3, 3); await page.waitForTimeout(500);
+await page.keyboard.press('Escape'); await page.locator('.hh').click(); await page.mouse.move(3, 300); await page.waitForTimeout(500);
 
 // put the current player's first scrapper/brute in the middle, an enemy nearby (via test hook), then activate
 const info = await page.evaluate(() => {
@@ -34,16 +35,12 @@ const info = await page.evaluate(() => {
   return { a: a.id, d: d.id, aname: a.name };
 });
 await page.waitForTimeout(200);
-const box = await page.locator('svg.board').boundingBox();
-const vb = { x: -2.9, y: -2.9, w: 36 + 5.8, h: 30 + 5.8 };
-const scale = Math.min(box.width / vb.w, box.height / vb.h);
-const ox = box.x + (box.width - vb.w * scale) / 2, oy = box.y + (box.height - vb.h * scale) / 2;
-const toPx = (x, y) => [ox + (x - vb.x) * scale, oy + (y - vb.y) * scale];
-let [px, py] = toPx(15, 19);
+const toPx = (x, y) => page.evaluate(([x, y]) => { const svg = document.querySelector('svg.board'); const p = svg.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; }, [x, y]);
+let [px, py] = await toPx(15, 19);
 await page.mouse.click(px, py); await page.waitForTimeout(200);
 await page.locator('.optgrid button', { hasText: 'Move & Act' }).first().click(); await page.waitForTimeout(200);
 await page.mouse.move(px, py); await page.mouse.down();
-const [tx, ty] = toPx(15, 13);
+const [tx, ty] = await toPx(15, 13);
 for (let i = 1; i <= 12; i++) await page.mouse.move(px + (tx - px) * i / 12, py + (ty - py) * i / 12);
 await page.waitForTimeout(250);
 await page.screenshot({ path: out + '04-drag-range-ring.png' });
@@ -59,13 +56,13 @@ if (await fight.count()) {
   await page.screenshot({ path: out + '07-fistfight-result.png' });
   await page.locator('button.big', { hasText: 'Apply' }).click(); await page.waitForTimeout(200);
 } else errors.push('no engaged target after move');
-await page.locator('.ticker').click(); await page.waitForTimeout(200);
+await page.locator('.lastmv').click(); await page.waitForTimeout(200);
 await page.screenshot({ path: out + '08-log.png' });
-await page.locator('.ticker').click();
-await page.getByText('⏱ 1-minute rules').click(); await page.waitForTimeout(150);
+await page.locator('.lastmv').click();
+await page.getByTitle('The game in one minute').click(); await page.waitForTimeout(150);
 await page.screenshot({ path: out + '09-one-minute.png' });
-await page.getByText('⏱ 1-minute rules').click();
-await page.getByText('Hide hand').click(); await page.waitForTimeout(150);
+await page.getByTitle('The game in one minute').click();
+ await page.waitForTimeout(150);
 // hover a clutter piece for the tooltip
 const cl = page.locator('g.clutter').first(); const cb = await cl.boundingBox();
 await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2); await page.waitForTimeout(200);

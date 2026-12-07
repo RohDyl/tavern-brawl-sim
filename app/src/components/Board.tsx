@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect } from 'react';
+import type { PointerEvent as RPointerEvent } from 'react';
 import type { Game, Model } from '../game';
-import { isBloodied, engagedWith, edgeDist } from '../game';
+import { engagedWith, edgeDist } from '../game';
+import { Token } from './Token';
 import { BarObject, SvgDefs } from './BarObjects';
 import type { Pt } from '../table';
 import { SEAT_NAMES } from '../table';
@@ -21,6 +23,63 @@ export default function Board(p: Props) {
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; ox: number; oy: number; sx: number; sy: number } | null>(null);
   const [tape, setTape] = useState<{ a: Pt; b: Pt } | null>(null);
   const press = useRef<number | null>(null);
+
+  // ---- zoom / pan -------------------------------------------------------------------------
+  const wrap = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ cw: 800, ch: 600 });
+  const [view, setView] = useState<{ cx: number; cy: number; w: number } | null>(null); // null = fit the whole table
+  useEffect(() => {
+    const el = wrap.current; if (!el) return;
+    const ro = new ResizeObserver(() => setSize({ cw: Math.max(el.clientWidth, 50), ch: Math.max(el.clientHeight, 50) }));
+    ro.observe(el); setSize({ cw: Math.max(el.clientWidth, 50), ch: Math.max(el.clientHeight, 50) });
+    return () => ro.disconnect();
+  }, []);
+  const fitW = Math.max(g.W + 2 * M, (g.H + 2 * M) * size.cw / size.ch);
+  const MINW = 6;
+  const clampView = (v: { cx: number; cy: number; w: number }) => {
+    const w = Math.min(fitW, Math.max(MINW, v.w)); const vh = w * size.ch / size.cw;
+    const cx = w >= g.W + 2 * M ? g.W / 2 : Math.max(0, Math.min(g.W, v.cx));
+    const cy = vh >= g.H + 2 * M ? g.H / 2 : Math.max(0, Math.min(g.H, v.cy));
+    return { cx, cy, w };
+  };
+  const cur = view ? clampView(view) : { cx: g.W / 2, cy: g.H / 2, w: fitW };
+  const curRef = useRef(cur); curRef.current = cur;
+  const sizeRef = useRef(size); sizeRef.current = size;
+  const vbH = cur.w * size.ch / size.cw;
+  const pxPerIn = size.cw / cur.w;
+  const zoomAt = (f: number, px: number, py: number) => {
+    const c = curRef.current, sz = sizeRef.current, r = wrap.current!.getBoundingClientRect();
+    const fx = (px - r.left) / sz.cw - 0.5, fy = (py - r.top) / sz.ch - 0.5, vh = c.w * sz.ch / sz.cw;
+    const lx = c.cx + fx * c.w, ly = c.cy + fy * vh;
+    const w2 = Math.min(fitW, Math.max(MINW, c.w / f)), vh2 = w2 * sz.ch / sz.cw;
+    const nv = { cx: lx - fx * w2, cy: ly - fy * vh2, w: w2 };
+    curRef.current = clampView(nv); setView(nv);
+  };
+  const panPx = (dx: number, dy: number) => {
+    const c = curRef.current, k = c.w / sizeRef.current.cw;
+    const nv = { ...c, cx: c.cx - dx * k, cy: c.cy - dy * k }; curRef.current = clampView(nv); setView(nv);
+  };
+  const zoomBtn = (f: number) => { const r = wrap.current!.getBoundingClientRect(); zoomAt(f, r.left + r.width / 2, r.top + r.height / 2); };
+  useEffect(() => {
+    const el = wrap.current; if (!el) return;
+    const h = (e: WheelEvent) => { e.preventDefault(); const k = e.deltaMode === 1 ? 16 : 1; zoomAt(Math.exp(-e.deltaY * k * (e.ctrlKey ? 0.012 : 0.0016)), e.clientX, e.clientY); };
+    el.addEventListener('wheel', h, { passive: false });
+    return () => el.removeEventListener('wheel', h);
+  });
+  const pts = useRef(new Map<number, { x: number; y: number }>());
+  const pan = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean; bg: boolean } | null>(null);
+  const pinch = useRef<{ d: number; mx: number; my: number } | null>(null);
+  const bgHit = useRef(false);
+  const two = () => { const [a, b] = [...pts.current.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
+  const onDownCapture = (e: RPointerEvent) => {
+    pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); bgHit.current = false;
+    if (e.pointerType === 'touch' && pts.current.size === 2) { pinch.current = two(); setDrag(null); setTape(null); pan.current = null; cancelHold(); p.onHover(null); }
+  };
+  const onDownBubble = (e: RPointerEvent) => {
+    if (pinch.current || p.ruler || (e.pointerType === 'mouse' && e.button > 1)) return;
+    pan.current = { x: e.clientX, y: e.clientY, cx: curRef.current.cx, cy: curRef.current.cy, moved: false, bg: bgHit.current };
+    svg.current?.setPointerCapture(e.pointerId);
+  };
   const toLocal = (e: { clientX: number; clientY: number }): Pt => {
     const s = svg.current!; const pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
     const r = pt.matrixTransform(s.getScreenCTM()!.inverse()); return { x: r.x, y: r.y };
@@ -47,7 +106,7 @@ export default function Board(p: Props) {
   useEffect(() => () => cancelHold(), []);
 
   const onModelDown = (m: Model, e: React.PointerEvent) => {
-    e.stopPropagation();
+    e.stopPropagation(); if (pinch.current) return;
     if (p.targets.includes(m.id) && p.onTarget) { p.onTarget(m.id); return; }
     p.onSelect(m.id);
     hold({ kind: 'model', id: m.id, x: e.clientX, y: e.clientY }, e);
@@ -56,24 +115,37 @@ export default function Board(p: Props) {
     setDrag({ id: m.id, x: m.x, y: m.y, ox: l.x - m.x, oy: l.y - m.y, sx: m.x, sy: m.y });
   };
   const onMove = (e: React.PointerEvent) => {
+    if (pts.current.has(e.pointerId)) pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch.current && pts.current.size >= 2) { const n = two(), o = pinch.current; zoomAt(n.d / o.d, n.mx, n.my); panPx(n.mx - o.mx, n.my - o.my); pinch.current = n; return; }
     if (drag) { cancelHold(); const l = toLocal(e); const m = g.models.find(x => x.id === drag.id)!; const c = constrain(m, l.x - drag.ox, l.y - drag.oy); setDrag({ ...drag, x: c.x, y: c.y }); }
     else if (tape) setTape({ ...tape, b: toLocal(e) });
+    else if (pan.current) {
+      const q = pan.current, dx = e.clientX - q.x, dy = e.clientY - q.y;
+      if (!q.moved && Math.hypot(dx, dy) > 5) { q.moved = true; cancelHold(); p.onHover(null); }
+      if (q.moved) { const k = curRef.current.w / sizeRef.current.cw; const nv = { ...curRef.current, cx: q.cx - dx * k, cy: q.cy - dy * k }; curRef.current = clampView(nv); setView(nv); }
+    }
   };
-  const onUp = () => {
+  const onUp = (e?: React.PointerEvent) => {
     cancelHold();
+    if (e) { pts.current.delete(e.pointerId); if (pts.current.size < 2) pinch.current = null; if (pts.current.size === 0) pan.current = null; }
+    if (pan.current) { if (!pan.current.moved && pan.current.bg) p.onSelect(null); pan.current = null; }
     if (drag) { const moved = Math.hypot(drag.x - drag.sx, drag.y - drag.sy); if (moved > 0.02) p.onDrop(drag.id, { x: drag.x, y: drag.y }, moved); setDrag(null); }
     if (tape) setTape(null);
   };
-  const onBgDown = (e: React.PointerEvent) => { if (p.ruler) { const l = toLocal(e); setTape({ a: l, b: l }); } else p.onSelect(null); };
+  const onBgDown = (e: React.PointerEvent) => { if (p.ruler) { const l = toLocal(e); setTape({ a: l, b: l }); } else bgHit.current = true; };
 
   const posOf = (m: Model) => (drag && drag.id === m.id ? { x: drag.x, y: drag.y } : { x: m.x, y: m.y });
   const sel = g.models.find(m => m.id === (drag?.id ?? p.selected) && !m.ko);
   const lim = sel ? p.limitFor(sel) : null;
   const live = ['squads', 'table', 'initiative'].includes(g.phase) ? [] : g.models.filter(m => !m.ko);
 
+  const lblS = Math.max(1, 12 / (0.48 * pxPerIn)); // keep measurement labels readable at any zoom
+  const activeId = g.phase === 'action' && g.activation ? g.activation.modelId : null;
   return (
-    <svg ref={svg} className="board" viewBox={`${-M} ${-M} ${g.W + 2 * M} ${g.H + 2 * M}`} preserveAspectRatio="xMidYMid meet"
-      onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={() => { onUp(); p.onHover(null); }} style={{ touchAction: 'none', cursor: p.ruler ? 'crosshair' : 'default' }}>
+    <div ref={wrap} className="board-wrap">
+    <svg ref={svg} className="board" viewBox={`${cur.cx - cur.w / 2} ${cur.cy - vbH / 2} ${cur.w} ${vbH}`} preserveAspectRatio="xMidYMid meet"
+      onPointerDownCapture={onDownCapture} onPointerDown={onDownBubble}
+      onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={e => { if (!pan.current) onUp(e); p.onHover(null); }} style={{ touchAction: 'none', cursor: p.ruler ? 'crosshair' : pan.current?.moved ? 'grabbing' : 'default' }}>
       <SvgDefs />
       {/* table edge + top */}
       <rect x={-0.9} y={-0.9} width={g.W + 1.8} height={g.H + 1.8} rx={1.1} fill="#3a1f0d" />
@@ -131,19 +203,20 @@ export default function Board(p: Props) {
       {sel && lim && <g pointerEvents="none">
         <circle cx={lim.center.x} cy={lim.center.y} r={lim.radius + sel.r} fill="rgba(255,214,107,.10)" stroke="#ffd36b" strokeWidth={0.07} />
         {lim.legs === 2 && <circle cx={lim.center.x} cy={lim.center.y} r={lim.radius * 2 + sel.r} fill="none" stroke="#ffd36b" strokeWidth={0.04} strokeDasharray="0.3 0.2" opacity={0.6} />}
-        <text x={lim.center.x} y={lim.center.y + lim.radius + sel.r + 0.75} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.55} fill="#ffd36b" stroke="#2a1405" strokeWidth={0.12} paintOrder="stroke">{lim.label}</text>
+        <text x={lim.center.x} y={lim.center.y + lim.radius + sel.r + 0.75 * lblS} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.55 * lblS} fill="#ffd36b" stroke="#2a1405" strokeWidth={0.12} paintOrder="stroke">{lim.label}</text>
         <circle cx={lim.center.x} cy={lim.center.y} r={sel.r} fill="none" stroke="#f4ead2" strokeWidth={0.05} strokeDasharray="0.12 0.12" />
       </g>}
       {sel && (() => { const pos = posOf(sel); return <circle cx={pos.x} cy={pos.y} r={sel.r + 1} fill="none" stroke="#f4ead2" strokeWidth={0.04} strokeDasharray="0.2 0.15" opacity={0.7} pointerEvents="none" />; })()}
       {/* models */}
-      {live.map(m => { const pos = posOf(m); return <Mini key={m.id} m={m} x={pos.x} y={pos.y} g={g} selected={p.selected === m.id} dragging={drag?.id === m.id} target={p.targets.includes(m.id)}
+      {g.models.filter(m => m.ko && g.phase !== 'squads' && g.phase !== 'table' && g.phase !== 'initiative').map(m => <Token key={m.id} m={m} x={m.x} y={m.y} g={g} selected={false} dragging={false} target={false} active={false} onDown={() => {}} onEnter={() => {}} onLeave={() => {}} />)}
+      {live.map(m => { const pos = posOf(m); return <Token key={m.id} m={m} x={pos.x} y={pos.y} g={g} selected={p.selected === m.id} dragging={drag?.id === m.id} target={p.targets.includes(m.id)} active={activeId === m.id}
         onDown={e => onModelDown(m, e)} onEnter={e => p.onHover({ kind: 'model', id: m.id, x: e.clientX, y: e.clientY })} onLeave={() => { p.onHover(null); cancelHold(); }} />; })}
       {/* live drag measure */}
       {drag && (() => { const m = g.models.find(x => x.id === drag.id)!; const lim2 = p.limitFor(m); const from = lim2?.center ?? { x: drag.sx, y: drag.sy }; const d = Math.hypot(drag.x - from.x, drag.y - from.y);
         const eng = engagedWith(g, { ...m, x: drag.x, y: drag.y });
         return <g pointerEvents="none">
           <line x1={from.x} y1={from.y} x2={drag.x} y2={drag.y} stroke="#fff6dc" strokeWidth={0.07} strokeDasharray="0.25 0.15" />
-          <g transform={`translate(${drag.x} ${drag.y - m.r - 0.75})`}>
+          <g transform={`translate(${drag.x} ${drag.y - m.r - 0.75 * lblS}) scale(${lblS})`}>
             <rect x={-1.9} y={-0.5} width={3.8} height={0.85} rx={0.18} fill="#1d2a22" stroke="#f4ead2" strokeWidth={0.04} />
             <text textAnchor="middle" y={0.13} fontFamily="Bangers, cursive" fontSize={0.48} fill="#ffd36b">{d.toFixed(1)}″{lim2 ? ` / ${(lim2.radius).toFixed(0)}″` : ''}{eng.length ? ' · ENGAGED' : ''}</text>
           </g>
@@ -152,12 +225,19 @@ export default function Board(p: Props) {
       {tape && (() => { const d = Math.hypot(tape.b.x - tape.a.x, tape.b.y - tape.a.y); return <g pointerEvents="none">
         <line x1={tape.a.x} y1={tape.a.y} x2={tape.b.x} y2={tape.b.y} stroke="#f2c230" strokeWidth={0.28} opacity={0.9} />
         <line x1={tape.a.x} y1={tape.a.y} x2={tape.b.x} y2={tape.b.y} stroke="#2a1405" strokeWidth={0.28} strokeDasharray="0.03 0.97" opacity={0.9} />
-        <text x={tape.b.x + 0.4} y={tape.b.y - 0.4} fontFamily="Bangers, cursive" fontSize={0.7} fill="#ffd36b" stroke="#2a1405" strokeWidth={0.15} paintOrder="stroke">{d.toFixed(1)}″</text>
+        <text x={tape.b.x + 0.4 * lblS} y={tape.b.y - 0.4 * lblS} fontFamily="Bangers, cursive" fontSize={0.7 * lblS} fill="#ffd36b" stroke="#2a1405" strokeWidth={0.15} paintOrder="stroke">{d.toFixed(1)}″</text>
       </g>; })()}
       <Tapes W={g.W} H={g.H} />
       {g.playerCount > 0 && g.zones.slice(0, g.playerCount).map((_z, i) => { const pos = [{ x: g.W / 2, y: g.H + 2.35 }, { x: g.W / 2, y: -1.45 }, { x: -2.2, y: g.H / 2 }, { x: g.W + 1.7, y: g.H / 2 }][i];
         return <text key={i} x={pos.x} y={pos.y} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.6} fill={g.players[i].color} transform={i >= 2 ? `rotate(${i === 2 ? -90 : 90} ${pos.x} ${pos.y})` : undefined}>{SEAT_NAMES[i]} edge · {g.players[i].name}</text>; })}
     </svg>
+    <div className="zoombar" onPointerDown={e => e.stopPropagation()}>
+      <button onClick={() => zoomBtn(1 / 1.5)} title="Zoom out" aria-label="Zoom out">−</button>
+      <span>{Math.round(fitW / cur.w * 100)}%</span>
+      <button onClick={() => zoomBtn(1.5)} title="Zoom in" aria-label="Zoom in">+</button>
+      <button onClick={() => setView(null)} title="Fit the whole table on screen">Fit table</button>
+    </div>
+    </div>
   );
 }
 
@@ -170,26 +250,4 @@ function Tapes({ W, H }: { W: number; H: number }) {
   </g>;
 }
 
-function Mini({ m, x, y, g, selected, dragging, target, onDown, onEnter, onLeave }: { m: Model; x: number; y: number; g: Game; selected: boolean; dragging: boolean; target: boolean; onDown: (e: React.PointerEvent) => void; onEnter: (e: React.PointerEvent) => void; onLeave: () => void }) {
-  const col = g.players[m.owner].color; const bl = isBloodied(m);
-  const spent = m.orderActs, cmd = m.cmdActs;
-  const label = m.kind === 'bb' ? m.name.split(' ').map(w => w[0]).join('').slice(0, 2) : m.short;
-  const pips = Array.from({ length: m.maxBlood }, (_, i) => i);
-  const engaged = engagedWith(g, { ...m, x, y }).length > 0;
-  return <g transform={`translate(${x} ${y})`} onPointerDown={onDown} onPointerEnter={e => { if (!dragging) onEnter(e); }} onPointerLeave={onLeave} style={{ cursor: 'grab' }} opacity={m.placed || g.phase !== 'deploy' ? 1 : 0.55} className="mini">
-    <circle cx={0.12} cy={0.18} r={m.r + (dragging ? 0.12 : 0.02)} fill="rgba(0,0,0,.5)" filter="url(#softer)" />
-    {target && <circle r={m.r + 0.35} fill="none" stroke="#ff5a3c" strokeWidth={0.12} className="pulse" />}
-    {selected && <circle r={m.r + 0.18} fill="none" stroke="#ffd36b" strokeWidth={0.09} />}
-    <circle r={m.r} fill="#1a1410" />
-    <circle r={m.r - 0.05} fill={col} stroke="rgba(0,0,0,.6)" strokeWidth={0.04} />
-    <circle r={m.r - 0.16} fill="rgba(0,0,0,.25)" />
-    {m.kind === 'bb' && <path d="M -0.34 -0.22 L -0.22 -0.48 L -0.1 -0.3 L 0 -0.52 L 0.1 -0.3 L 0.22 -0.48 L 0.34 -0.22 Z" fill="#ffd36b" stroke="#5a3b06" strokeWidth={0.02} />}
-    <text y={m.kind === 'bb' ? 0.2 : 0.12} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={m.kind === 'scrapper' ? 0.36 : 0.42} fill="#fff6e0" stroke="#1a1410" strokeWidth={0.05} paintOrder="stroke">{label}</text>
-    {pips.map(i => { const a = -Math.PI / 2 + (i - (m.maxBlood - 1) / 2) * 0.36; const rr = m.r + 0.13; return <circle key={i} cx={Math.cos(a) * rr} cy={Math.sin(a) * rr} r={0.075} fill={i < m.blood ? '#d4161b' : 'rgba(0,0,0,.45)'} stroke="#2a0303" strokeWidth={0.015} />; })}
-    {bl && <text x={m.r * 0.75} y={m.r * 0.95} fontSize={0.36} textAnchor="middle">🩸</text>}
-    {engaged && <circle r={m.r + 0.05} fill="none" stroke="#ff8a3c" strokeWidth={0.04} strokeDasharray="0.08 0.08" />}
-    {Array.from({ length: spent }, (_, i) => <g key={i} transform={`translate(${m.r + 0.28 + i * 0.32} ${-m.r * 0.3})`}><polygon points="0,-0.15 0.13,-0.075 0.13,0.075 0,0.15 -0.13,0.075 -0.13,-0.075" fill="#efe4c8" stroke="#2a1405" strokeWidth={0.025} /></g>)}
-    {cmd > 0 && <circle cx={m.r + 0.28} cy={m.r * 0.45} r={0.14} fill="url(#coin)" stroke="#5a3b06" strokeWidth={0.025} />}
-  </g>;
-}
 export { edgeDist };

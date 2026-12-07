@@ -49,7 +49,7 @@ Plain-language list. The sim's provisional choice is in *italics*.
 
 ## Card art (cards.pdf) vs current rules — added with the real-card build
 Full table: `notes/card-copy-diff.md`. The sim always shows the RULES text (FullRules v9.2); the PDF is used only for artwork.
-20. **8 of 33 Gear cards have no art on the PDF**: Knuckle Down, Hold the Line, Last Stand, Cheap Shot, Closing Time, The Bouncer, Daily Special, Cut Off. They render in the same frame with an "art to come" panel.
+20. **Art for the 8 cards the PDF left blank** (Knuckle Down, Hold the Line, Last Stand, Cheap Shot, Closing Time, The Bouncer, Daily Special, Cut Off) was supplied separately as PNGs; all 33 cards now have art. Missing art still falls back to an "art to come" panel.
 21. **PDF types disagree with the rules on 5 cards**: Broken Bottle and Rally the Crew (PDF Order, rules Free); Duck!, He Started It!, Trash Can Lid (PDF Order, rules Reaction). Sim follows the rules.
 22. **Bar Tab: PDF says the target loses 2 blood, rules say 3.** Sim uses 3. Other effect differences: Dart (PDF: defender rolls 1 defence die; rules: ignores cover + no bonus defence dice, incl. Thick-Skinned), Ashtray (PDF: enemies only; rules: every other model), He Started It! (PDF reads as the target rolling; rules: a friendly model within 6"), Bar Stool (PDF Brute or Bruiser; rules Brute only unless your BB is a Bruiser), Greasy Floor (PDF mentions "Rush", which is not in the rules), Right Shoe PDF text is a copy of Left Shoe's.
 23. **Print counts on the PDF (3 per Common, 2 per Uncommon/Rare) differ from deck counts** (Cue Ball, Bar Tray, Get Him Lads, shoes, Whoops ×2; Last Orders ×1). Sim uses the rules counts (72-card deck).

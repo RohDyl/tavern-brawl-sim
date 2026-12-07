@@ -22,3 +22,4 @@ ASSUMPTIONS.md
 FINDINGS.md
 MULTIPLAYER_*.md
 rules_v9.1_extracted.txt
+!app/scripts/*.py
