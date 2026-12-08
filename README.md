@@ -53,3 +53,8 @@ node scripts/shots.mjs # screenshots → ../shots/ + layout & combat self-tests 
 - **Path checks**: drags stop at other bases and tall Clutter.
 - Every automatic change is one undo step; undo is locked only while a decision is pending. 🛠 Fix shows the manual adjusters (blood, tokens, score, discard, draw, manual free Fist Fight).
 - Self-tests: `node scripts/shots18.mjs [url]` (33 checks) on top of shots17/shots16/shots.
+
+
+## v0.5 — Mobile-first test page
+
+`/mobile/` (https://rohdyl.github.io/tavern-brawl-sim/mobile/) is a second Vite entry (`app/mobile/index.html`, `app/src/mobile/`) that reuses the v0.4 engine (`game.ts`, `rules/*`) with a phone-first shell: compact tracker strip, full-screen table (pinch/pan, tap to select, tap-to-move clamped to Speed, 46px token tap areas, auto-framing of actor/targets), bottom sheets for activation / targeting / attack / hand, a menu with 🛠 Fix, Free move, Restart and a "pass the phone" interstitial (toggle in menu, default on). The desktop page is unchanged apart from a small "📱 Mobile test" link in its header. Touch test: `node app/scripts/shots19.mjs [baseUrl]`.

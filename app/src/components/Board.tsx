@@ -18,6 +18,8 @@ interface Props {
   targets: string[]; onTarget?: (id: string) => void;
   /** path check for this drag (null = no path check, e.g. deployment or a placement) */
   pathFor?: (m: Model) => PathOpts | null; overlay?: Overlay | null;
+  /** mobile: minimum tap target (px) for model tokens; tap an empty spot to move the selected model (clamped like a drag); auto-frame some points */
+  minHit?: number; tapMove?: boolean; tight?: boolean; focus?: { key: string; pts: Pt[]; pad?: number } | null;
 }
 const M = 2.9; // margin around table for tape measures (inches)
 
@@ -38,16 +40,26 @@ export default function Board(p: Props) {
     ro.observe(el); setSize({ cw: Math.max(el.clientWidth, 50), ch: Math.max(el.clientHeight, 50) });
     return () => ro.disconnect();
   }, []);
-  const fitW = Math.max(g.W + 2 * M, (g.H + 2 * M) * size.cw / size.ch);
+  const Mg = p.tight ? 1.2 : M; // tight: crop the ruler margin (mobile)
+  const fitW = Math.max(g.W + 2 * Mg, (g.H + 2 * Mg) * size.cw / size.ch);
   const MINW = 6;
   const clampView = (v: { cx: number; cy: number; w: number }) => {
     const w = Math.min(fitW, Math.max(MINW, v.w)); const vh = w * size.ch / size.cw;
-    const cx = w >= g.W + 2 * M ? g.W / 2 : Math.max(0, Math.min(g.W, v.cx));
-    const cy = vh >= g.H + 2 * M ? g.H / 2 : Math.max(0, Math.min(g.H, v.cy));
+    const cx = w >= g.W + 2 * Mg ? g.W / 2 : Math.max(0, Math.min(g.W, v.cx));
+    const cy = vh >= g.H + 2 * Mg ? g.H / 2 : Math.max(0, Math.min(g.H, v.cy));
     return { cx, cy, w };
   };
   const cur = view ? clampView(view) : { cx: g.W / 2, cy: g.H / 2, w: fitW };
   const curRef = useRef(cur); curRef.current = cur;
+  const focusKey = p.focus ? `${p.focus.key}|${Math.round(size.cw)}x${Math.round(size.ch)}` : '';
+  useEffect(() => {
+    const f = p.focus; if (!f || !f.pts.length) return;
+    const pad = f.pad ?? 3; const xs = f.pts.map(q => q.x), ys = f.pts.map(q => q.y);
+    const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+    const w = Math.max(14, x1 - x0, (y1 - y0) * size.cw / size.ch);
+    const nv = clampView({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w }); curRef.current = nv; setView(nv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusKey]);
   const sizeRef = useRef(size); sizeRef.current = size;
   const vbH = cur.w * size.ch / size.cw;
   const pxPerIn = size.cw / cur.w;
@@ -133,9 +145,15 @@ export default function Board(p: Props) {
     }
   };
   const onUp = (e?: React.PointerEvent) => {
-    cancelHold();
+    cancelHold(); const pn0 = pan.current;
     if (e) { pts.current.delete(e.pointerId); if (pts.current.size < 2) pinch.current = null; if (pts.current.size === 0) pan.current = null; }
     if (pan.current) { if (!pan.current.moved && pan.current.bg) p.onSelect(null); pan.current = null; }
+    else if (p.tapMove && pn0 && !pn0.moved && pn0.bg && e && !p.ruler) {
+      // mobile: tap an empty spot of the table = move the selected model there (clamped like a drag), otherwise deselect
+      const sm = g.models.find(x => x.id === p.selected);
+      if (sm && !sm.ko && p.canDrag(sm)) { const l = toLocal(e); const c = constrain(sm, l.x, l.y); const d = Math.hypot(c.x - sm.x, c.y - sm.y); if (d > 0.02) p.onDrop(sm.id, c, d); }
+      else p.onSelect(null);
+    }
     if (drag) { const moved = Math.hypot(drag.x - drag.sx, drag.y - drag.sy); if (moved > 0.02) p.onDrop(drag.id, { x: drag.x, y: drag.y }, moved); setDrag(null); }
     if (tape) setTape(null);
   };
@@ -220,7 +238,7 @@ export default function Board(p: Props) {
       {sel && (() => { const pos = posOf(sel); return <circle cx={pos.x} cy={pos.y} r={sel.r + 1} fill="none" stroke="#f4ead2" strokeWidth={0.04} strokeDasharray="0.2 0.15" opacity={0.7} pointerEvents="none" />; })()}
       {/* models */}
       {g.models.filter(m => m.ko && g.phase !== 'squads' && g.phase !== 'table' && g.phase !== 'initiative').map(m => <Token key={m.id} m={m} x={m.x} y={m.y} g={g} selected={false} dragging={false} target={false} active={false} onDown={() => {}} onEnter={() => {}} onLeave={() => {}} />)}
-      {live.map(m => { const pos = posOf(m); return <Token key={m.id} m={m} x={pos.x} y={pos.y} g={g} selected={p.selected === m.id} dragging={drag?.id === m.id} target={p.targets.includes(m.id)} active={activeId === m.id}
+      {live.map(m => { const pos = posOf(m); return <Token key={m.id} m={m} x={pos.x} y={pos.y} g={g} hit={p.minHit ? Math.max(m.r, p.minHit / 2 / pxPerIn) : undefined} selected={p.selected === m.id} dragging={drag?.id === m.id} target={p.targets.includes(m.id)} active={activeId === m.id}
         onDown={e => onModelDown(m, e)} onEnter={e => p.onHover({ kind: 'model', id: m.id, x: e.clientX, y: e.clientY })} onLeave={() => { p.onHover(null); cancelHold(); }} />; })}
       {/* live drag measure */}
       {drag && (() => { const m = g.models.find(x => x.id === drag.id)!; const lim2 = p.limitFor(m); const from = lim2?.center ?? { x: drag.sx, y: drag.sy }; const d = Math.hypot(drag.x - from.x, drag.y - from.y);

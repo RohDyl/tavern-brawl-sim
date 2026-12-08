@@ -35,8 +35,8 @@ function Emblem({ kind }: { kind: Model['kind'] }) {
   </g>;
 }
 
-export function Token({ m, x, y, g, selected, dragging, target, active, onDown, onEnter, onLeave }: {
-  m: Model; x: number; y: number; g: Game; selected: boolean; dragging: boolean; target: boolean; active: boolean;
+export function Token({ m, x, y, g, hit, selected, dragging, target, active, onDown, onEnter, onLeave }: {
+  m: Model; x: number; y: number; g: Game; hit?: number; selected: boolean; dragging: boolean; target: boolean; active: boolean;
   onDown: (e: PointerEvent) => void; onEnter: (e: PointerEvent) => void; onLeave: () => void;
 }) {
   const col = g.players[m.owner].color, r = m.r, R = r - 0.2;
@@ -51,6 +51,7 @@ export function Token({ m, x, y, g, selected, dragging, target, active, onDown, 
   const unplaced = !m.placed && g.phase === 'deploy';
   return <g transform={`translate(${x} ${y})`} onPointerDown={ko ? undefined : onDown} onPointerEnter={e => { if (!dragging && !ko) onEnter(e); }} onPointerLeave={onLeave}
     style={{ cursor: ko ? 'default' : 'grab' }} pointerEvents={ko ? 'none' : undefined} opacity={ko ? 0.62 : unplaced ? 0.55 : 1} className="mini">
+    {hit ? <circle r={hit} fill="transparent" /> : null}
     <circle cx={0.1} cy={0.16} r={r + (dragging ? 0.12 : 0.03)} fill="rgba(0,0,0,.5)" filter="url(#softer)" />
     {active && <circle r={r + 0.3} fill="none" stroke="#FFD700" strokeWidth={0.1} className="pulse" />}
     {target && <circle r={r + 0.35} fill="none" stroke="#ff5a3c" strokeWidth={0.12} className="pulse" />}

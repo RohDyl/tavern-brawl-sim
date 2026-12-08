@@ -200,6 +200,7 @@ export default function App() {
         <button className={fixMode ? 'on' : ''} onClick={() => setFixMode(!fixMode)} title="Corrections: show the manual ± adjusters (tokens, score, blood) for fixing a mistake. Everything is automatic otherwise.">🛠<span className="lb"> Fix</span></button>
         <button className={drawer === 'key' ? 'on' : ''} onClick={() => setDrawer(drawer === 'key' ? null : 'key')} title="Key to the table">🗝<span className="lb"> Key</span></button>
         <button className="restart" onClick={() => setConfirmRestart(true)} title="Restart: rematch on the same table or start a new game">↻<span className="lb"> Restart</span></button>
+        <a href="./mobile/" title="Try the mobile-first test version" style={{ color: 'inherit', fontSize: 12, textDecoration: 'underline', whiteSpace: 'nowrap', opacity: .8, alignSelf: 'center' }}>📱<span className="lb"> Mobile test</span></a>
       </div>
     </header>
     <Tracker g={g} sel={sel} bidsLen={bids.length} ffOpen={!!attackSt} />
