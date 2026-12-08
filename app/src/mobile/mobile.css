@@ -110,3 +110,5 @@ button.fight { background: var(--pink); color: #fff; }
   .m-card { width: 96px; }
   .m-sheet.attack .die { width: 38px; height: 38px; } .m-sheet.attack .die span { line-height: 38px; }
 }
+.m-sbody > *, .m-sbody .m-opts > *, .m-sbody .m-targets > * { flex: none; min-height: min-content; }
+.m-sbody { grid-auto-rows: min-content; }
