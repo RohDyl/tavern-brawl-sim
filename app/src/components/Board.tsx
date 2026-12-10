@@ -19,13 +19,22 @@ interface Props {
   /** path check for this drag (null = no path check, e.g. deployment or a placement) */
   pathFor?: (m: Model) => PathOpts | null; overlay?: Overlay | null;
   /** mobile: minimum tap target (px) for model tokens; tap an empty spot to move the selected model (clamped like a drag); auto-frame some points */
-  minHit?: number; tapMove?: boolean; tight?: boolean; focus?: { key: string; pts: Pt[]; pad?: number } | null;
+  minHit?: number; tapMove?: boolean; tight?: boolean;
+  /** mobile: rotate the table 90° (clockwise) so its long side runs top→bottom (portrait phones) */
+  rotate?: boolean;
+  /** mobile: hide the floating zoom bar (zoom is offered in the menu instead) */
+  noZoomBar?: boolean;
+  /** mobile: lets the menu drive zoom / fit (the floating zoom bar is hidden) */
+  zoomApi?: React.MutableRefObject<((k: 'in' | 'out' | 'fit') => void) | null>;
+  /** mobile: no scenery tooltips from touch (tap / long-press); mouse hover still works */
+  noTouchTips?: boolean; focus?: { key: string; pts: Pt[]; pad?: number } | null;
 }
 const M = 2.9; // margin around table for tape measures (inches)
 
 export default function Board(p: Props) {
   const { g } = p;
   const svg = useRef<SVGSVGElement>(null);
+  const world = useRef<SVGGElement>(null);
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; ox: number; oy: number; sx: number; sy: number } | null>(null);
   const [tape, setTape] = useState<{ a: Pt; b: Pt } | null>(null);
   const press = useRef<number | null>(null);
@@ -41,20 +50,26 @@ export default function Board(p: Props) {
     return () => ro.disconnect();
   }, []);
   const Mg = p.tight ? 1.2 : M; // tight: crop the ruler margin (mobile)
-  const fitW = Math.max(g.W + 2 * Mg, (g.H + 2 * Mg) * size.cw / size.ch);
+  const rot = !!p.rotate;
+  // extents of the table in screen-aligned view units (swapped when rotated)
+  const eW = rot ? g.H : g.W, eH = rot ? g.W : g.H;
+  const fitW = Math.max(eW + 2 * Mg, (eH + 2 * Mg) * size.cw / size.ch);
   const MINW = 6;
   const clampView = (v: { cx: number; cy: number; w: number }) => {
     const w = Math.min(fitW, Math.max(MINW, v.w)); const vh = w * size.ch / size.cw;
-    const cx = w >= g.W + 2 * Mg ? g.W / 2 : Math.max(0, Math.min(g.W, v.cx));
-    const cy = vh >= g.H + 2 * Mg ? g.H / 2 : Math.max(0, Math.min(g.H, v.cy));
+    const cx = w >= eW + 2 * Mg ? g.W / 2 : Math.max(g.W / 2 - eW / 2, Math.min(g.W / 2 + eW / 2, v.cx));
+    const cy = vh >= eH + 2 * Mg ? g.H / 2 : Math.max(g.H / 2 - eH / 2, Math.min(g.H / 2 + eH / 2, v.cy));
     return { cx, cy, w };
   };
   const cur = view ? clampView(view) : { cx: g.W / 2, cy: g.H / 2, w: fitW };
   const curRef = useRef(cur); curRef.current = cur;
+  // world (table inches) → screen-aligned view units
+  const toView = (q: Pt): Pt => rot ? { x: g.W / 2 - (q.y - g.H / 2), y: g.H / 2 + (q.x - g.W / 2) } : q;
+  const up = rot ? -90 : 0; // counter-rotation that keeps text / tokens upright
   const focusKey = p.focus ? `${p.focus.key}|${Math.round(size.cw)}x${Math.round(size.ch)}` : '';
   useEffect(() => {
     const f = p.focus; if (!f || !f.pts.length) return;
-    const pad = f.pad ?? 3; const xs = f.pts.map(q => q.x), ys = f.pts.map(q => q.y);
+    const pad = f.pad ?? 3; const vp = f.pts.map(toView); const xs = vp.map(q => q.x), ys = vp.map(q => q.y);
     const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
     const w = Math.max(14, x1 - x0, (y1 - y0) * size.cw / size.ch);
     const nv = clampView({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w }); curRef.current = nv; setView(nv);
@@ -75,6 +90,7 @@ export default function Board(p: Props) {
     const c = curRef.current, k = c.w / sizeRef.current.cw;
     const nv = { ...c, cx: c.cx - dx * k, cy: c.cy - dy * k }; curRef.current = clampView(nv); setView(nv);
   };
+  if (p.zoomApi) p.zoomApi.current = k => { if (k === 'fit') setView(null); else zoomBtn(k === 'in' ? 1.5 : 1 / 1.5); };
   const zoomBtn = (f: number) => { const r = wrap.current!.getBoundingClientRect(); zoomAt(f, r.left + r.width / 2, r.top + r.height / 2); };
   useEffect(() => {
     const el = wrap.current; if (!el) return;
@@ -97,8 +113,8 @@ export default function Board(p: Props) {
     svg.current?.setPointerCapture(e.pointerId);
   };
   const toLocal = (e: { clientX: number; clientY: number }): Pt => {
-    const s = svg.current!; const pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-    const r = pt.matrixTransform(s.getScreenCTM()!.inverse()); return { x: r.x, y: r.y };
+    const s = svg.current!; const w = (world.current ?? s) as SVGGraphicsElement; const pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const r = pt.matrixTransform(w.getScreenCTM()!.inverse()); return { x: r.x, y: r.y }; // world group: includes the portrait rotation
   };
   const constrain = (m: Model, x: number, y: number): Pt => {
     x = Math.max(m.r, Math.min(g.W - m.r, x)); y = Math.max(m.r, Math.min(g.H - m.r, y));
@@ -117,8 +133,10 @@ export default function Board(p: Props) {
     }
     return { x, y };
   };
+  // mobile: no scenery tooltips at all (touch taps leave a stuck mouse-style hover)
+  const hover = (h: HoverInfo) => { if (p.noTouchTips) return; p.onHover(h); };
   const hold = (h: HoverInfo, e: React.PointerEvent) => {
-    if (e.pointerType === 'mouse') return;
+    if (e.pointerType === 'mouse' || p.noTouchTips) return;
     press.current = window.setTimeout(() => p.onHover(h), 450);
   };
   const cancelHold = () => { if (press.current) { clearTimeout(press.current); press.current = null; } };
@@ -172,6 +190,7 @@ export default function Board(p: Props) {
       onPointerDownCapture={onDownCapture} onPointerDown={onDownBubble}
       onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={e => { if (!pan.current) onUp(e); p.onHover(null); }} style={{ touchAction: 'none', cursor: p.ruler ? 'crosshair' : pan.current?.moved ? 'grabbing' : 'default' }}>
       <SvgDefs />
+      <g ref={world} data-world={rot ? '1' : undefined} transform={rot ? `rotate(90 ${g.W / 2} ${g.H / 2})` : undefined}>
       {/* table edge + top */}
       <rect x={-0.9} y={-0.9} width={g.W + 1.8} height={g.H + 1.8} rx={1.1} fill="#3a1f0d" />
       <rect x={-0.9} y={-0.9} width={g.W + 1.8} height={g.H + 1.8} rx={1.1} fill="none" stroke="#6b3d1b" strokeWidth={0.25} />
@@ -185,26 +204,26 @@ export default function Board(p: Props) {
         {g.decor.scuffs.map((s, i) => <line key={i} x1={s.x} y1={s.y} x2={s.x + Math.cos(s.a) * s.l} y2={s.y + Math.sin(s.a) * s.l} stroke="rgba(255,235,200,.16)" strokeWidth={0.04} strokeLinecap="round" />)}
         {g.decor.rings.map((r, i) => <g key={i} filter="url(#ring)" opacity={r.o}><circle cx={r.x} cy={r.y} r={r.r} fill="none" stroke="#3b1c06" strokeWidth={0.16} /><circle cx={r.x + 0.1} cy={r.y} r={r.r - 0.12} fill="none" stroke="#3b1c06" strokeWidth={0.05} opacity={0.6} /></g>)}
         <g transform={`translate(${g.decor.puddle.x} ${g.decor.puddle.y}) rotate(${g.decor.puddle.rot}) scale(${g.decor.puddle.s})`}
-          onPointerEnter={e => p.onHover({ kind: 'decor', id: 'puddle', x: e.clientX, y: e.clientY })} onPointerLeave={() => p.onHover(null)}>
+          onPointerEnter={e => hover({ kind: 'decor', id: 'puddle', x: e.clientX, y: e.clientY })} onPointerLeave={() => p.onHover(null)}>
           <path d="M -2.6 -0.4 C -2.8 -1.6 -1.2 -2.1 0 -1.6 C 0.9 -2.3 2.6 -1.8 2.4 -0.6 C 3.4 -0.1 3.0 1.2 1.9 1.3 C 1.6 2.2 0.1 2.2 -0.5 1.5 C -1.6 2.1 -3.0 1.4 -2.4 0.5 C -3.2 0.3 -3.1 -0.3 -2.6 -0.4 Z" fill="url(#puddle)" stroke="rgba(255,220,150,.45)" strokeWidth={0.06} />
           <circle cx={3.4} cy={-1.1} r={0.28} fill="url(#puddle)" /><circle cx={-3.3} cy={1.3} r={0.18} fill="url(#puddle)" />
           <path d="M -1.8 -0.9 C -1.2 -1.4 -0.4 -1.3 0 -1.1" stroke="rgba(255,255,255,.55)" strokeWidth={0.12} fill="none" strokeLinecap="round" />
         </g>
         <g transform={`translate(${g.decor.towel.side === 'left' ? -1.4 : g.W - 4.6} ${g.decor.towel.y}) rotate(${g.decor.towel.rot} 3 4)`}
-          onPointerEnter={e => p.onHover({ kind: 'decor', id: 'towel', x: e.clientX, y: e.clientY })} onPointerLeave={() => p.onHover(null)}>
+          onPointerEnter={e => hover({ kind: 'decor', id: 'towel', x: e.clientX, y: e.clientY })} onPointerLeave={() => p.onHover(null)}>
           <rect x={0.25} y={0.35} width={6} height={9} rx={0.4} fill="rgba(0,0,0,.4)" filter="url(#soft)" />
           <rect width={6} height={9} rx={0.35} fill="url(#towel)" /><rect width={6} height={9} rx={0.35} fill="url(#terry)" />
           <path d="M 0 2.2 Q 3 2.6 6 2.0" stroke="rgba(0,0,0,.18)" strokeWidth={0.2} fill="none" />
-          <text x={3} y={6.6} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.7} fill="#a3271b" opacity={0.75}>BAR</text>
+          <text transform={rot ? `rotate(${-90 - g.decor.towel.rot} 3 6.6)` : undefined} x={3} y={6.6} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.7} fill="#a3271b" opacity={0.75}>BAR</text>
         </g>
         {/* grid */}
         {Array.from({ length: g.W - 1 }, (_, i) => i + 1).map(x => <line key={`gx${x}`} x1={x} x2={x} y1={0} y2={g.H} stroke="#fff1d0" strokeWidth={x % 6 ? 0.02 : 0.045} opacity={x % 6 ? 0.13 : 0.28} pointerEvents="none" />)}
         {Array.from({ length: g.H - 1 }, (_, i) => i + 1).map(y => <line key={`gy${y}`} y1={y} y2={y} x1={0} x2={g.W} stroke="#fff1d0" strokeWidth={y % 6 ? 0.02 : 0.045} opacity={y % 6 ? 0.13 : 0.28} pointerEvents="none" />)}
         {/* deployment zones */}
-        {g.zones.slice(0, g.playerCount).map((z, i) => <g key={i} onPointerEnter={e => p.onHover({ kind: 'zone', id: String(i), x: e.clientX, y: e.clientY })} onPointerLeave={() => p.onHover(null)}>
+        {g.zones.slice(0, g.playerCount).map((z, i) => <g key={i} onPointerEnter={e => hover({ kind: 'zone', id: String(i), x: e.clientX, y: e.clientY })} onPointerLeave={() => p.onHover(null)}>
           <rect x={z.x} y={z.y} width={z.w} height={z.h} fill={`url(#hatch${i})`} stroke={g.players[i].color} strokeWidth={0.08} strokeDasharray="0.4 0.25" />
           <text x={z.x + z.w / 2} y={z.y + z.h / 2} textAnchor="middle" dominantBaseline="middle" fontFamily="Bangers, cursive" fontSize={0.75} fill={g.players[i].color} opacity={0.55}
-            transform={z.w < z.h ? `rotate(${i === 2 ? -90 : 90} ${z.x + z.w / 2} ${z.y + z.h / 2})` : undefined} pointerEvents="none">
+            transform={(z.w < z.h ? (i === 2 ? -90 : 90) : 0) + up ? `rotate(${(z.w < z.h ? (i === 2 ? -90 : 90) : 0) + up} ${z.x + z.w / 2} ${z.y + z.h / 2})` : undefined} pointerEvents="none">
             {g.players[i].name.toUpperCase()} · DEPLOY 6″{g.playerCount > 2 ? ' · PROVISIONAL' : ''}
           </text>
         </g>)}
@@ -213,11 +232,11 @@ export default function Board(p: Props) {
       </g>
       {/* clutter */}
       {g.clutter.map(c => <g key={c.id} transform={`translate(${c.x} ${c.y}) rotate(${c.rot}) scale(${c.scale})`} className="clutter"
-        onPointerEnter={e => p.onHover({ kind: 'clutter', id: c.id, x: e.clientX, y: e.clientY })} onPointerLeave={() => { p.onHover(null); cancelHold(); }}
-        onPointerDown={e => { hold({ kind: 'clutter', id: c.id, x: e.clientX, y: e.clientY }, e); if (p.ruler) onBgDown(e); }}><BarObject c={c} /></g>)}
+        onPointerEnter={e => hover({ kind: 'clutter', id: c.id, x: e.clientX, y: e.clientY })} onPointerLeave={() => { p.onHover(null); cancelHold(); }}
+        onPointerDown={e => { hold({ kind: 'clutter', id: c.id, x: e.clientX, y: e.clientY }, e); if (p.ruler) onBgDown(e); }}><BarObject c={c} textSpin={rot ? -90 - c.rot : 0} /></g>)}
       {/* prizes */}
-      {g.prizes.filter(z => z.claimedBy === null).map(z => <g key={z.id} transform={`translate(${z.x} ${z.y})`}
-        onPointerEnter={e => p.onHover({ kind: 'prize', id: z.id, x: e.clientX, y: e.clientY })} onPointerLeave={() => p.onHover(null)} onPointerDown={e => hold({ kind: 'prize', id: z.id, x: e.clientX, y: e.clientY }, e)}>
+      {g.prizes.filter(z => z.claimedBy === null).map(z => <g key={z.id} transform={`translate(${z.x} ${z.y}) rotate(${up})`}
+        onPointerEnter={e => hover({ kind: 'prize', id: z.id, x: e.clientX, y: e.clientY })} onPointerLeave={() => p.onHover(null)} onPointerDown={e => hold({ kind: 'prize', id: z.id, x: e.clientX, y: e.clientY }, e)}>
         <circle r={1 + z.r} fill="none" stroke="#ffd36b" strokeWidth={0.04} strokeDasharray="0.15 0.15" opacity={0.6} />
         <circle cx={0.12} cy={0.16} r={z.r} fill="rgba(0,0,0,.45)" filter="url(#softer)" />
         <circle r={z.r} fill="url(#coin)" stroke="#6d4f0f" strokeWidth={0.04} />
@@ -232,20 +251,20 @@ export default function Board(p: Props) {
       {sel && lim && <g pointerEvents="none">
         <circle cx={lim.center.x} cy={lim.center.y} r={lim.radius + sel.r} fill="rgba(255,214,107,.10)" stroke="#ffd36b" strokeWidth={0.07} />
         
-        <text x={lim.center.x} y={lim.center.y + lim.radius + sel.r + 0.75 * lblS} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.55 * lblS} fill="#ffd36b" stroke="#2a1405" strokeWidth={0.12} paintOrder="stroke">{lim.label}</text>
+        <text transform={up ? `rotate(${up} ${lim.center.x} ${lim.center.y + lim.radius + sel.r + 0.75 * lblS})` : undefined} x={lim.center.x} y={lim.center.y + lim.radius + sel.r + 0.75 * lblS} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.55 * lblS} fill="#ffd36b" stroke="#2a1405" strokeWidth={0.12} paintOrder="stroke">{lim.label}</text>
         <circle cx={lim.center.x} cy={lim.center.y} r={sel.r} fill="none" stroke="#f4ead2" strokeWidth={0.05} strokeDasharray="0.12 0.12" />
       </g>}
       {sel && (() => { const pos = posOf(sel); return <circle cx={pos.x} cy={pos.y} r={sel.r + 1} fill="none" stroke="#f4ead2" strokeWidth={0.04} strokeDasharray="0.2 0.15" opacity={0.7} pointerEvents="none" />; })()}
       {/* models */}
-      {g.models.filter(m => m.ko && g.phase !== 'squads' && g.phase !== 'table' && g.phase !== 'initiative').map(m => <Token key={m.id} m={m} x={m.x} y={m.y} g={g} selected={false} dragging={false} target={false} active={false} onDown={() => {}} onEnter={() => {}} onLeave={() => {}} />)}
-      {live.map(m => { const pos = posOf(m); return <Token key={m.id} m={m} x={pos.x} y={pos.y} g={g} hit={p.minHit ? Math.max(m.r, p.minHit / 2 / pxPerIn) : undefined} selected={p.selected === m.id} dragging={drag?.id === m.id} target={p.targets.includes(m.id)} active={activeId === m.id}
-        onDown={e => onModelDown(m, e)} onEnter={e => p.onHover({ kind: 'model', id: m.id, x: e.clientX, y: e.clientY })} onLeave={() => { p.onHover(null); cancelHold(); }} />; })}
+      {g.models.filter(m => m.ko && g.phase !== 'squads' && g.phase !== 'table' && g.phase !== 'initiative').map(m => <Token key={m.id} m={m} x={m.x} y={m.y} g={g} spin={up} selected={false} dragging={false} target={false} active={false} onDown={() => {}} onEnter={() => {}} onLeave={() => {}} />)}
+      {live.map(m => { const pos = posOf(m); return <Token key={m.id} m={m} x={pos.x} y={pos.y} g={g} spin={up} hit={p.minHit ? Math.max(m.r, p.minHit / 2 / pxPerIn) : undefined} selected={p.selected === m.id} dragging={drag?.id === m.id} target={p.targets.includes(m.id)} active={activeId === m.id}
+        onDown={e => onModelDown(m, e)} onEnter={e => hover({ kind: 'model', id: m.id, x: e.clientX, y: e.clientY })} onLeave={() => { p.onHover(null); cancelHold(); }} />; })}
       {/* live drag measure */}
       {drag && (() => { const m = g.models.find(x => x.id === drag.id)!; const lim2 = p.limitFor(m); const from = lim2?.center ?? { x: drag.sx, y: drag.sy }; const d = Math.hypot(drag.x - from.x, drag.y - from.y);
         const eng = engagedWith(g, { ...m, x: drag.x, y: drag.y });
         return <g pointerEvents="none">
           <line x1={from.x} y1={from.y} x2={drag.x} y2={drag.y} stroke="#fff6dc" strokeWidth={0.07} strokeDasharray="0.25 0.15" />
-          <g transform={`translate(${drag.x} ${drag.y - m.r - 0.75 * lblS}) scale(${lblS})`}>
+          <g transform={`translate(${drag.x} ${drag.y - m.r - 0.75 * lblS}) rotate(${up}) scale(${lblS})`}>
             <rect x={-3.1} y={-0.5} width={6.2} height={0.85} rx={0.18} fill="#1d2a22" stroke="#f4ead2" strokeWidth={0.04} />
             <text textAnchor="middle" y={0.13} fontFamily="Bangers, cursive" fontSize={0.48} fill="#ffd36b">{lim2 && !p.freeMove ? `${(lim2.used + d).toFixed(1)}″ of ${lim2.total}″ used` : `${d.toFixed(1)}″`}{eng.length ? ' · ENGAGED' : ''}</text>
           </g>
@@ -256,16 +275,17 @@ export default function Board(p: Props) {
         <line x1={tape.a.x} y1={tape.a.y} x2={tape.b.x} y2={tape.b.y} stroke="#2a1405" strokeWidth={0.28} strokeDasharray="0.03 0.97" opacity={0.9} />
         <text x={tape.b.x + 0.4 * lblS} y={tape.b.y - 0.4 * lblS} fontFamily="Bangers, cursive" fontSize={0.7 * lblS} fill="#ffd36b" stroke="#2a1405" strokeWidth={0.15} paintOrder="stroke">{d.toFixed(1)}″</text>
       </g>; })()}
-      <Tapes W={g.W} H={g.H} />
-      {g.playerCount > 0 && g.zones.slice(0, g.playerCount).map((_z, i) => { const pos = [{ x: g.W / 2, y: g.H + 2.35 }, { x: g.W / 2, y: -1.45 }, { x: -2.2, y: g.H / 2 }, { x: g.W + 1.7, y: g.H / 2 }][i];
-        return <text key={i} x={pos.x} y={pos.y} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.6} fill={g.players[i].color} transform={i >= 2 ? `rotate(${i === 2 ? -90 : 90} ${pos.x} ${pos.y})` : undefined}>{SEAT_NAMES[i]} edge · {g.players[i].name}</text>; })}
+      {!rot && <Tapes W={g.W} H={g.H} />}
+      {!rot && g.playerCount > 0 && g.zones.slice(0, g.playerCount).map((_z, i) => { const pos = [{ x: g.W / 2, y: g.H + 2.35 }, { x: g.W / 2, y: -1.45 }, { x: -2.2, y: g.H / 2 }, { x: g.W + 1.7, y: g.H / 2 }][i];
+        return <text key={i} x={pos.x} y={pos.y} textAnchor="middle" fontFamily="Bangers, cursive" fontSize={0.6} fill={g.players[i].color} transform={(i >= 2 ? (i === 2 ? -90 : 90) : 0) + up ? `rotate(${(i >= 2 ? (i === 2 ? -90 : 90) : 0) + up} ${pos.x} ${pos.y})` : undefined}>{SEAT_NAMES[i]} edge · {g.players[i].name}</text>; })}
+      </g>
     </svg>
-    <div className="zoombar" onPointerDown={e => e.stopPropagation()}>
+    {!p.noZoomBar && <div className="zoombar" onPointerDown={e => e.stopPropagation()}>
       <button onClick={() => zoomBtn(1 / 1.5)} title="Zoom out" aria-label="Zoom out">−</button>
       <span>{Math.round(fitW / cur.w * 100)}%</span>
       <button onClick={() => zoomBtn(1.5)} title="Zoom in" aria-label="Zoom in">+</button>
       <button onClick={() => setView(null)} title="Fit the whole table on screen">Fit table</button>
-    </div>
+    </div>}
     </div>
   );
 }

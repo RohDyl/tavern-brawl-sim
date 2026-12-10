@@ -18,7 +18,7 @@ async function start(vp, name = '') {
 }
 const G_ = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__tb.cur())));
 const M_ = (g, id) => g.models.find(m => m.id === id);
-const px = (page, x, y) => page.evaluate(([x, y]) => { const svg = document.querySelector('svg.board'); const p = svg.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; }, [x, y]);
+const px = (page, x, y) => page.evaluate(([x, y]) => { const svg = document.querySelector('svg.board'); const p = svg.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform((svg.querySelector('[data-world]') || svg).getScreenCTM()); return [q.x, q.y]; }, [x, y]);
 const tapAt = async (page, x, y) => { const [a, b] = await px(page, x, y); await page.touchscreen.tap(a, b); await page.waitForTimeout(160); };
 const tapModel = async (page, id) => { const m = M_(await G_(page), id); await tapAt(page, m.x, m.y); };
 const dismissPass = async page => { for (let i = 0; i < 3; i++) { const b = page.locator('.m-pass button'); if (await b.count()) { await b.click(); await page.waitForTimeout(150); } else break; } };
@@ -112,7 +112,7 @@ await tapAt(page, 14, 17 - 12); // far tap: clamped to Speed
 g = await G_(page); let mm = M_(g, 'p0-1'); const moved = Math.hypot(mm.x - 14, mm.y - 17);
 ok('tap-to-move is clamped to Speed', Math.abs(moved - sp) < 0.1, { moved: moved.toFixed(2), sp });
 ok('movement tracked', g.activation && Math.abs(g.activation.used - sp) < 0.1);
-await page.screenshot({ path: out + '19-mobile-table.png' });
+await page.screenshot({ path: out + '19-mobile-table.png' }); await page.screenshot({ path: out + '20-mobile-move.png' });
 await tapAt(page, 14, 10); g = await G_(page);
 ok('spent move cannot be extended by tapping', Math.hypot(M_(g, 'p0-1').x - mm.x, M_(g, 'p0-1').y - mm.y) < 0.05);
 // drag with a finger (touch) still works on a fresh activation
@@ -121,19 +121,40 @@ await scene(page, { at: { 'p0-1': [14, 17], 'p1-1': [26, 12] }, act: ['p0-1', 'm
   await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: ax, y: ay }] }); for (let i = 1; i <= 6; i++) await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: ax + (bx - ax) * i / 6, y: ay + (by - ay) * i / 6 }] }); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(250); }
 g = await G_(page); ok('finger drag moves the model', Math.abs(Math.hypot(M_(g, 'p0-1').x - 14, M_(g, 'p0-1').y - 17) - 2) < 0.3, { d: Math.hypot(M_(g, 'p0-1').x - 14, M_(g, 'p0-1').y - 17) });
 // pinch zoom
-const zoomBefore = await page.locator('.zoombar span').textContent();
+const vbw = () => page.evaluate(() => +document.querySelector('svg.board').getAttribute('viewBox').split(' ')[2]);
+const zoomBefore = await vbw();
 const sb = await page.locator('.m-stage').boundingBox();
 await pinch(page, sb.x + sb.width / 2, sb.y + sb.height / 2, 60, 200);
-const zoomAfter = await page.locator('.zoombar span').textContent();
-ok('pinch zooms the table', parseInt(zoomAfter) > parseInt(zoomBefore), { zoomBefore, zoomAfter });
-await page.locator('.zoombar button', { hasText: 'Fit' }).tap();
+const zoomAfter = await vbw();
+ok('pinch zooms the table', zoomAfter < zoomBefore * 0.9, { zoomBefore, zoomAfter });
+// orientation: portrait table by default → world +x points down the screen
+const orient = async () => { const [a, b] = [await px(page, 5, 15), await px(page, 30, 15)]; return { dx: b[0] - a[0], dy: b[1] - a[1] }; };
+let o = await orient(); ok('390x844: portrait table by default (long side runs top→bottom)', o.dy > 50 && Math.abs(o.dx) < 2, o);
+ok('zoom bar is off the table', (await page.locator('.zoombar').count()) === 0);
+await page.locator('.m-bar button', { hasText: 'Menu' }).tap();
+await page.locator('.m-seg[aria-label="Zoom"] button', { hasText: 'Fit table' }).tap(); await page.waitForTimeout(300);
+o = await orient(); ok('menu: Fit table resets zoom', (await vbw()) > zoomAfter * 1.05, { w: await vbw() });
+await page.locator('.m-seg[aria-label="Table orientation"] button', { hasText: 'Landscape' }).tap(); await page.waitForTimeout(300);
+await page.locator('.m-menu-head button.x').tap(); await page.waitForTimeout(300);
+o = await orient(); ok('menu: Table → Landscape gives the unrotated table', o.dx > 50 && Math.abs(o.dy) < 2, o);
+await page.screenshot({ path: out + '20-mobile-landscape-forced.png' });
+await page.locator('.m-bar button', { hasText: 'Menu' }).tap();
+await page.locator('.m-seg[aria-label="Table orientation"] button', { hasText: 'Auto' }).tap();
+await page.screenshot({ path: out + '20-mobile-menu.png' });
+await page.locator('.m-menu-head button.x').tap(); await page.waitForTimeout(300);
+o = await orient(); ok('menu: Auto returns to the portrait table', o.dy > 50 && Math.abs(o.dx) < 2, o);
+// scenery tooltip must not open on a touch tap
+{ const c = await page.evaluate(() => { const t = window.__tb; const g = t.cur(); const k = g.clutter[0]; return k ? [k.x, k.y] : null; });
+  if (c) { await tapAt(page, c[0], c[1]); await page.waitForTimeout(700); }
+  ok('tapping scenery does not open a tooltip', (await page.locator('.tooltip').count()) === 0); }
+await page.screenshot({ path: out + '20-mobile-portrait-table.png' });
 
 // ===== 4) hand sheet: swipe up, scroll, tap card, play =====
 await scene(page, { tall: [20, 15], at: { 'p0-1': [12, 15], 'p1-1': [17, 18.2], 'p1-2': [13, 11], 'p1-3': [26, 15] }, hand: [[0, 'cue-ball'], [0, 'med-kit'], [0, 'knuckle-down'], [0, 'second-wind'], [0, 'bar-tray']], act: ['p0-1', 'move'], strip: true }); await dismissPass(page);
 const gb = await page.locator('.m-hgrab').boundingBox();
 await swipe(page, gb.x + gb.width / 2, gb.y + 12, gb.y - 160);
 ok('swipe up opens the hand sheet', await page.locator('.m-sheet.hand').count() === 1);
-await page.screenshot({ path: out + '19-mobile-hand.png' });
+await page.screenshot({ path: out + '19-mobile-hand.png' }); await page.screenshot({ path: out + '20-mobile-hand.png' });
 const cards = page.locator('.m-card'); ok('hand cards are horizontally scrollable', await page.evaluate(() => { const e = document.querySelector('.m-cards'); return e.scrollWidth > e.clientWidth; }));
 await page.evaluate(() => { document.querySelector('.m-cards').scrollLeft = 120; });
 await page.locator('.m-card[aria-label="Cue Ball"]').first().scrollIntoViewIfNeeded(); await page.locator('.m-card[aria-label="Cue Ball"]').first().tap();
@@ -142,9 +163,9 @@ await page.screenshot({ path: out + '19-mobile-card-play.png' });
 await page.locator('.m-zoom button.m-big').tap(); await page.waitForTimeout(400);
 // targeting sheet must not hide the thrower or targets
 await page.waitForSelector('.m-sheet.prompt');
-await page.screenshot({ path: out + '19-mobile-targeting.png' });
+await page.screenshot({ path: out + '19-mobile-targeting.png' }); await page.screenshot({ path: out + '20-mobile-targeting.png' });
 { const dockB = await page.locator('.m-dock').boundingBox(); const st = await page.locator('.m-stage').boundingBox();
-  const sc = await page.evaluate(() => { const svg = document.querySelector('svg.board'); const t = window.__tb; const g = t.cur(); const ids = ['p0-1', 'p1-2']; return ids.map(id => { const m = g.models.find(x => x.id === id); const p = svg.createSVGPoint(); p.x = m.x; p.y = m.y; const q = p.matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; }); });
+  const sc = await page.evaluate(() => { const svg = document.querySelector('svg.board'); const t = window.__tb; const g = t.cur(); const ids = ['p0-1', 'p1-2']; return ids.map(id => { const m = g.models.find(x => x.id === id); const p = svg.createSVGPoint(); p.x = m.x; p.y = m.y; const q = p.matrixTransform((svg.querySelector('[data-world]') || svg).getScreenCTM()); return [q.x, q.y]; }); });
   ok('targeting: thrower and target are visible above the sheet', sc.every(([x, y]) => x > 0 && x < VP.width && y > st.y && y < dockB.y - 4), { sc, dockTop: dockB.y, stageTop: st.y });
   ok('targeting: sheet leaves ≥ 35% of the screen for the table', st.height >= 0.35 * VP.height, { h: st.height }); }
 ok('targeting lists legal targets and says why the others are out', (await page.locator('.m-sheet.prompt button.po:not([disabled]):not(.ghost)').count()) >= 1 && /out of range/.test(await page.locator('.m-sheet.prompt').textContent()));
@@ -186,7 +207,7 @@ for (let turn = 1; turn <= 4; turn++) {
     await dismissPass(page); g = await G_(page);
     if (g.phase !== 'action') break;
     const passBtn = page.locator('.m-sheet button', { hasText: /^Pass$/ });
-    if (await passBtn.count()) await passBtn.first().tap(); else break;
+    if (await passBtn.count()) { await passBtn.first().tap({ timeout: 3000 }).catch(() => {}); } else break;
     await page.waitForTimeout(80);
   }
   g = await G_(page);
@@ -222,7 +243,8 @@ for (const vp of [{ width: 360, height: 780 }, { width: 844, height: 390 }]) {
   await page.waitForSelector('.m-sheet.prompt'); await page.waitForTimeout(350);
   await page.screenshot({ path: out + `19-mobile-${nm}-targeting.png` });
   const dk = await page.locator('.m-dock').boundingBox(); const stg2 = await page.locator('.m-stage').boundingBox();
-  const vis = await page.evaluate(() => { const svg = document.querySelector('svg.board'); const t = window.__tb; return ['p0-1', 'p1-2'].map(id => { const m = t.cur().models.find(x => x.id === id); const p = svg.createSVGPoint(); p.x = m.x; p.y = m.y; const q = p.matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; }); });
+  const vis = await page.evaluate(() => { const svg = document.querySelector('svg.board'); const t = window.__tb; return ['p0-1', 'p1-2'].map(id => { const m = t.cur().models.find(x => x.id === id); const p = svg.createSVGPoint(); p.x = m.x; p.y = m.y; const q = p.matrixTransform((svg.querySelector('[data-world]') || svg).getScreenCTM()); return [q.x, q.y]; }); });
+  ok(`${nm}: no scenery tooltip over the targeting sheet`, (await page.locator('.tooltip').count()) === 0);
   ok(`${nm}: targeting keeps thrower and target in view`, vis.every(([x, y]) => x > stg2.x && x < stg2.x + stg2.width && y > stg2.y && y < stg2.y + stg2.height), { vis, stg2, dk });
   await drive(page);
   await page.close();

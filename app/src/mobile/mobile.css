@@ -112,3 +112,7 @@ button.fight { background: var(--pink); color: #fff; }
 }
 .m-sbody > *, .m-sbody .m-opts > *, .m-sbody .m-targets > * { flex: none; min-height: min-content; }
 .m-sbody { grid-auto-rows: min-content; }
+.m-seg { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 6px; align-items: center; background: #2a1d0c; border: 3px solid #111; border-radius: 10px; padding: 6px; color: var(--parchment); }
+.m-seg b { font-family: var(--font-display); font-weight: 400; font-size: 18px; padding: 0 4px; }
+.m-seg small { grid-column: 1 / -1; font-size: 12px; opacity: .8; }
+.m-seg button.on { background: var(--gold); color: #111; }

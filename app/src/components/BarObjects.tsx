@@ -3,7 +3,8 @@ import type { Clutter } from '../table';
 function hashN(s: string, i: number) { let h = 2166136261; for (const ch of s + i) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; }
 const Shadow = ({ r, dx = 0.35, dy = 0.45 }: { r: number; dx?: number; dy?: number }) => <circle cx={dx} cy={dy} r={r} fill="rgba(20,8,0,.45)" filter="url(#soft)" />;
 
-export function BarObject({ c }: { c: Clutter }) {
+export function BarObject({ c, textSpin = 0 }: { c: Clutter; textSpin?: number }) {
+  const ts = (x = 0, y = 0) => textSpin ? `rotate(${textSpin} ${x} ${y})` : undefined;
   const id = c.id;
   switch (c.kind) {
     case 'pint': return <g>
@@ -20,7 +21,7 @@ export function BarObject({ c }: { c: Clutter }) {
       <circle r={0.8} fill="#1d5a27" opacity={0.85} />
       <circle r={0.48} fill="url(#cap)" stroke="#6b5313" strokeWidth={0.05} />
       <polygon points={Array.from({ length: 21 }, (_, i) => { const a = (i / 21) * Math.PI * 2, rr = i % 2 ? 0.48 : 0.55; return `${Math.cos(a) * rr},${Math.sin(a) * rr}`; }).join(' ')} fill="url(#cap)" opacity={0.9} />
-      <text y={0.12} textAnchor="middle" fontSize={0.3} fontFamily="Bangers" fill="#5a3b06">TB</text>
+      <text transform={ts(0, 0.12)} y={0.12} textAnchor="middle" fontSize={0.3} fontFamily="Bangers" fill="#5a3b06">TB</text>
       <path d="M -0.9 -0.5 A 1 1 0 0 1 -0.2 -1.05" stroke="rgba(255,255,255,.6)" strokeWidth={0.1} fill="none" strokeLinecap="round" />
     </g>;
     case 'bottleDown': return <g>
@@ -28,7 +29,7 @@ export function BarObject({ c }: { c: Clutter }) {
       <path d="M -3.6 -1.25 h 3.9 c 1.1 0 1.3 0.75 2.2 0.75 h 1.2 v 1 h -1.2 c -0.9 0 -1.1 0.75 -2.2 0.75 h -3.9 a 0.4 0.4 0 0 1 -0.4 -0.4 v -1.7 a 0.4 0.4 0 0 1 0.4 -0.4 z" fill="url(#glassBrown)" stroke="#2a1404" strokeWidth={0.06} />
       <rect x={-2.9} y={-1.25} width={2.4} height={2.5} fill="#efe2bf" />
       <rect x={-2.9} y={-1.25} width={2.4} height={2.5} fill="none" stroke="#9c2a1e" strokeWidth={0.12} />
-      <text x={-1.7} y={0.18} textAnchor="middle" fontSize={0.62} fontFamily="Bangers" fill="#9c2a1e">ALE</text>
+      <text transform={ts(-1.7, 0)} x={-1.7} y={0.18} textAnchor="middle" fontSize={0.62} fontFamily="Bangers" fill="#9c2a1e">ALE</text>
       <rect x={3.9} y={-0.58} width={0.35} height={1.16} rx={0.08} fill="url(#cap)" />
       <path d="M -3.4 -0.9 h 6.2" stroke="rgba(255,255,255,.45)" strokeWidth={0.12} strokeLinecap="round" />
       <ellipse cx={5.3} cy={0.3} rx={1.3} ry={0.7} fill="rgba(214,150,40,.28)" />
@@ -38,7 +39,7 @@ export function BarObject({ c }: { c: Clutter }) {
       <circle r={2} fill="#efe4c8" stroke="#a3271b" strokeWidth={0.12} />
       <circle r={1.62} fill="none" stroke="#a3271b" strokeWidth={0.05} />
       <path id={`arc${id}`} d="M -1.32 0 A 1.32 1.32 0 1 1 1.32 0 A 1.32 1.32 0 1 1 -1.32 0" fill="none" />
-      <text fontSize={0.36} fontFamily="Bangers" fill="#a3271b" letterSpacing={0.03}><textPath href={`#arc${id}`}>THE RUSTY TANKARD · EST 1887 ·</textPath></text>
+      <text transform={ts()} fontSize={0.36} fontFamily="Bangers" fill="#a3271b" letterSpacing={0.03}><textPath href={`#arc${id}`}>THE RUSTY TANKARD · EST 1887 ·</textPath></text>
       <text y={0.22} textAnchor="middle" fontSize={0.62} fontFamily="Bangers" fill="#1f1a14">★</text>
       <circle r={1.85} cx={0.3} cy={-0.2} fill="none" stroke="rgba(140,90,30,.25)" strokeWidth={0.18} />
     </g>;
@@ -77,7 +78,7 @@ export function BarObject({ c }: { c: Clutter }) {
       {[0.12, 0.06, 0].map((o, i) => <rect key={i} x={-1.25 + o} y={-1.75 + o} width={2.5} height={3.5} rx={0.18} fill={i < 2 ? '#e9e2d0' : '#f5efe0'} stroke="#8b8270" strokeWidth={0.04} />)}
       <rect x={-1.05} y={-1.55} width={2.1} height={3.1} rx={0.1} fill="#8e1f17" />
       <rect x={-1.05} y={-1.55} width={2.1} height={3.1} rx={0.1} fill="url(#diamonds)" />
-      <text y={0.2} textAnchor="middle" fontSize={0.5} fontFamily="Bangers" fill="#f5efe0">♠</text>
+      <text transform={ts(0, 0)} y={0.2} textAnchor="middle" fontSize={0.5} fontFamily="Bangers" fill="#f5efe0">♠</text>
     </g>;
     case 'candle': return <g>
       <Shadow r={1.3} dx={0.35} dy={0.45} />

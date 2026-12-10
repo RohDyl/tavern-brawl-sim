@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as G from '../game';
 import type { Game, Model, Option } from '../game';
 import Board, { type HoverInfo } from '../components/Board';
+type TablePref = 'auto' | 'portrait' | 'landscape';
 import { nextStep } from '../components/Tracker';
 import { DiscardModal, RestartModal } from '../components/Modals';
 import { PlayerMats, Tooltip, BBCard, OneMinute } from '../components/Panels';
@@ -42,6 +43,14 @@ export default function MobileApp() {
   const [handOpen, setHandOpen] = useState(false);
   const [zoomCard, setZoomCard] = useState<string | null>(null);
   const [passOn, setPassOn] = useState(() => lsGet('tbm.pass', true));
+  // table orientation: 'auto' (default) = portrait table on a portrait phone, unrotated in landscape; or forced
+  const [tablePref, setTablePref] = useState<TablePref>(() => { try { const v = localStorage.getItem('tbm.table'); return v === 'portrait' || v === 'landscape' ? v : 'auto'; } catch { return 'auto'; } });
+  const [screenLand, setScreenLand] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(orientation: landscape)').matches);
+  useEffect(() => { const mq = matchMedia('(orientation: landscape)'); const h = () => setScreenLand(mq.matches); mq.addEventListener('change', h); return () => mq.removeEventListener('change', h); }, []);
+  const zoomApi = useRef<((k: 'in' | 'out' | 'fit') => void) | null>(null);
+  const zoomCmd = (k: 'in' | 'out' | 'fit') => zoomApi.current?.(k);
+  const portraitTable = tablePref === 'portrait' || (tablePref === 'auto' && !screenLand);
+  const setPref = (v: TablePref) => { setTablePref(v); try { localStorage.setItem('tbm.table', v); } catch { /* ignore */ } };
   const [pass, setPass] = useState<number | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [seedInput, setSeedInput] = useState('');
@@ -196,7 +205,7 @@ export default function MobileApp() {
       <main className="m-stage">
         <Board g={g} selected={selected} onSelect={id => setSelected(id)} canDrag={canDrag} limitFor={limitFor} clampZone={clampZone} onDrop={onDrop}
           onHover={setHover} ruler={false} freeMove={freeMove} pathFor={pathFor} overlay={prompt?.k === 'pick' ? prompt.o.overlay : null}
-          targets={targets} onTarget={onTarget} minHit={46} tapMove tight focus={focus} />
+          targets={targets} onTarget={onTarget} minHit={46} tapMove tight focus={focus} rotate={portraitTable} noZoomBar noTouchTips zoomApi={zoomApi} />
       </main>
       <div className="m-dock">
         {sheetKind === 'attack' && attackSt && <AttackSheet g={g} a={attackSt} />}
@@ -332,6 +341,10 @@ export default function MobileApp() {
           <button className={fixMode ? 'on' : ''} onClick={() => setFixMode(!fixMode)}>🛠 Fix mode {fixMode ? 'ON — ± buttons in Crews; discard/draw in hand' : 'off'}<small>Manual corrections for mistakes. The sim does everything else.</small></button>
           <button className={freeMove ? 'on' : ''} disabled={!fixMode} onClick={() => { setFreeMove(!freeMove); setMenu(null); }}>✋ Free move {freeMove ? 'ON' : 'off'}<small>Drag any model any distance (needs Fix mode).</small></button>
           <button className={passOn ? 'on' : ''} onClick={() => { setPassOn(!passOn); lsSet('tbm.pass', !passOn); }}>📱 Pass-the-phone screen: {passOn ? 'ON' : 'off'}<small>Hides the next player's hand until they tap.</small></button>
+          <div className="m-seg" role="group" aria-label="Table orientation"><b>🧭 Table</b>{([['auto', 'Auto'], ['portrait', 'Portrait'], ['landscape', 'Landscape']] as [TablePref, string][]).map(([k, l]) => <button key={k} className={tablePref === k ? 'on' : ''} onClick={() => setPref(k)}>{l}</button>)}
+            <small>{tablePref === 'auto' ? `Auto: portrait table on a portrait phone, normal table in landscape (now: ${portraitTable ? 'portrait' : 'landscape'})` : 'Portrait turns the table 90° so the long side runs top to bottom.'}</small></div>
+          <div className="m-seg" role="group" aria-label="Zoom"><b>🔍 Zoom</b>
+            <button onClick={() => zoomCmd('out')} aria-label="Zoom out">−</button><button onClick={() => zoomCmd('in')} aria-label="Zoom in">+</button><button onClick={() => { zoomCmd('fit'); }}>Fit table</button></div>
           <button onClick={() => { setMenu(null); setConfirmRestart(true); }}>↻ Restart…</button>
           <button className="ghost" onClick={() => { const cur = new URL(location.href); location.href = cur.pathname.replace(/mobile\/?$/, '') ; }}>🖥 Desktop version</button>
           <p className="dim">Build {__BUILD__} · mobile test</p>

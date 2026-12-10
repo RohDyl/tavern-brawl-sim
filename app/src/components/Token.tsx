@@ -35,8 +35,8 @@ function Emblem({ kind }: { kind: Model['kind'] }) {
   </g>;
 }
 
-export function Token({ m, x, y, g, hit, selected, dragging, target, active, onDown, onEnter, onLeave }: {
-  m: Model; x: number; y: number; g: Game; hit?: number; selected: boolean; dragging: boolean; target: boolean; active: boolean;
+export function Token({ m, x, y, g, hit, spin, selected, dragging, target, active, onDown, onEnter, onLeave }: {
+  m: Model; x: number; y: number; g: Game; hit?: number; selected: boolean; dragging: boolean; target: boolean; active: boolean; spin?: number;
   onDown: (e: PointerEvent) => void; onEnter: (e: PointerEvent) => void; onLeave: () => void;
 }) {
   const col = g.players[m.owner].color, r = m.r, R = r - 0.2;
@@ -49,7 +49,7 @@ export function Token({ m, x, y, g, hit, selected, dragging, target, active, onD
   const pipR = r + 0.14, step = Math.min(0.34, 2.5 / Math.max(m.maxBlood, 1));
   const lblSize = m.kind === 'scrapper' ? 0.24 : 0.32;
   const unplaced = !m.placed && g.phase === 'deploy';
-  return <g transform={`translate(${x} ${y})`} onPointerDown={ko ? undefined : onDown} onPointerEnter={e => { if (!dragging && !ko) onEnter(e); }} onPointerLeave={onLeave}
+  return <g transform={`translate(${x} ${y})${spin ? ` rotate(${spin})` : ''}`} onPointerDown={ko ? undefined : onDown} onPointerEnter={e => { if (!dragging && !ko) onEnter(e); }} onPointerLeave={onLeave}
     style={{ cursor: ko ? 'default' : 'grab' }} pointerEvents={ko ? 'none' : undefined} opacity={ko ? 0.62 : unplaced ? 0.55 : 1} className="mini">
     {hit ? <circle r={hit} fill="transparent" /> : null}
     <circle cx={0.1} cy={0.16} r={r + (dragging ? 0.12 : 0.03)} fill="rgba(0,0,0,.5)" filter="url(#softer)" />

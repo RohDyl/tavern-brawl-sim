@@ -58,3 +58,7 @@ node scripts/shots.mjs # screenshots → ../shots/ + layout & combat self-tests 
 ## v0.5 — Mobile-first test page
 
 `/mobile/` (https://rohdyl.github.io/tavern-brawl-sim/mobile/) is a second Vite entry (`app/mobile/index.html`, `app/src/mobile/`) that reuses the v0.4 engine (`game.ts`, `rules/*`) with a phone-first shell: compact tracker strip, full-screen table (pinch/pan, tap to select, tap-to-move clamped to Speed, 46px token tap areas, auto-framing of actor/targets), bottom sheets for activation / targeting / attack / hand, a menu with 🛠 Fix, Free move, Restart and a "pass the phone" interstitial (toggle in menu, default on). The desktop page is unchanged apart from a small "📱 Mobile test" link in its header. Touch test: `node app/scripts/shots19.mjs [baseUrl]`.
+
+### Portrait table (mobile)
+
+On a portrait phone the mobile page turns the table 90° (clockwise) so the long 36″ side runs top to bottom and fills the screen. Tokens, labels and scenery text stay upright; taps, drags, pinch and pan are mapped through the rotated view. In landscape the normal (unrotated) table is used. Menu → 🧭 Table: Auto (default) / Portrait / Landscape. The floating zoom bar is gone on mobile; zoom − / + / Fit table are in the menu. Scenery tooltips no longer open on the mobile page.
